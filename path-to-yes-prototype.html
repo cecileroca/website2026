@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Path-to-Yes: clickable prototype of a credit decline page that shows the specific reasons, what would change the answer, a date to reapply and a route to a person. Concept project by Cecile Roca.">
+<title>Path-to-Yes prototype · Cecile Roca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: case-study long scroll; the prototype is a framed app (dark rail + work area) near the top.
+   Banking palette: deep navy, trust blue, gold highlight on the navy rail only; green appears only as a small status mark. */
+:root{
+  --bg:#f4f7fb; --surface:#ffffff; --sunk:#eef2f8; --line:#dce3ee; --line-strong:#c9d2df;
+  --ink:#0f1b2d; --muted:#4a5a70; --accent:#1d4ed8; --accent-soft:#e7eefd;
+  --action:#0a2540; --on-action:#ffffff; --action-hover:#163a63;
+  --thread:#e3b341; --rail:#0a2540; --rail-ink:#b9c6db; --rail-line:#1e3a5f;
+  --rail-hover:#143462; --rail-active:#1a3f73; --rail-chip:#24497f; --rail-dim:#8094b4;
+  --ok:#1f7a4d; --ok-soft:#e3f2ea; --warn:#934a0c; --warn-soft:#fbefe1; --bad:#b0302d; --bad-soft:#fbe7e5;
+  --band:rgba(29,78,216,.09);
+  --shadow-1:0 1px 2px rgba(19,32,58,.05);
+  --shadow-lift:0 12px 32px -12px rgba(19,49,92,.22),0 2px 6px rgba(19,32,58,.06);
+  --f-display:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:Geist,"Segoe UI",system-ui,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-sm:6px; --r-md:10px; --r-lg:16px; --r-xl:22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a1424; --surface:#101e33; --sunk:#0d1a2c; --line:#1f3150; --line-strong:#2c4166;
+  --ink:#e8eef8; --muted:#9fb0c9; --accent:#8db8ff; --accent-soft:#16294a;
+  --action:#d6e4fa; --on-action:#0b2545; --action-hover:#ffffff;
+  --rail:#071a33; --rail-line:#163056; --rail-hover:#10284d; --rail-active:#163463; --rail-chip:#1f4176;
+  --ok:#7dd3a0; --ok-soft:#13261b; --warn:#f0a868; --warn-soft:#2b2015; --bad:#f28b85; --bad-soft:#2d1716;
+  --band:rgba(141,184,255,.13);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-lift:0 16px 40px -12px rgba(0,0,0,.6);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1424; --surface:#101e33; --sunk:#0d1a2c; --line:#1f3150; --line-strong:#2c4166;
+  --ink:#e8eef8; --muted:#9fb0c9; --accent:#8db8ff; --accent-soft:#16294a;
+  --action:#d6e4fa; --on-action:#0b2545; --action-hover:#ffffff;
+  --rail:#071a33; --rail-line:#163056; --rail-hover:#10284d; --rail-active:#163463; --rail-chip:#1f4176;
+  --ok:#7dd3a0; --ok-soft:#13261b; --warn:#f0a868; --warn-soft:#2b2015; --bad:#f28b85; --bad-soft:#2d1716;
+  --band:rgba(141,184,255,.13);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-lift:0 16px 40px -12px rgba(0,0,0,.6);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:650;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:20px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:760px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+
+/* ---------- case study header ---------- */
+.hero{padding-block:44px 28px;display:grid;gap:28px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--rail);display:grid;place-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,56px);line-height:1.02;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--muted)}
+.hero .lede{margin-top:16px;font-size:17px;line-height:1.55;max-width:60ch;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.facts div{background:var(--surface);padding:14px 16px}
+.facts b{display:block;font-weight:550;margin-top:3px;font-size:14px}
+
+.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+@supports not (background:color-mix(in srgb,red 50%,blue)){.secnav{background:var(--bg)}}
+.secnav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.secnav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 10px;border-radius:var(--r-md)}
+.secnav a:hover{background:var(--sunk);color:var(--ink)}
+
+section.cs{padding-block:56px 8px;scroll-margin-top:60px}
+.cs-head{display:grid;gap:10px;max-width:760px;margin-bottom:26px}
+.cs-head h2{font-size:31px;line-height:34px;letter-spacing:-.028em}
+.cs-head p{color:var(--muted);font-size:15.5px}
+
+/* ---------- prototype frame ---------- */
+.scen-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip .mono{font-size:11px;color:var(--muted)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-lift);background:var(--bg);min-height:760px}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+.rail{background:var(--rail);color:var(--rail-ink);padding:18px 12px;display:flex;flex-direction:column;gap:18px}
+@media (max-width:900px){.rail{flex-direction:row;overflow-x:auto;padding:10px;gap:10px;align-items:center}.rail .rail-foot,.rail .rail-label{display:none}}
+.rail-logo{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--f-display);font-weight:650;font-size:18px;padding:2px 8px}
+.rail-group{display:flex;flex-direction:column;gap:2px}
+@media (max-width:900px){.rail-group{flex-direction:row}}
+.rail-label{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rail-dim);padding:6px 10px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--rail-ink);padding:8px 10px;border-radius:var(--r-md);cursor:pointer;font-size:13.5px;white-space:nowrap;position:relative}
+.nav:hover{background:var(--rail-hover);color:#fff}
+.nav[aria-current="page"]{background:var(--rail-active);color:#fff}
+.nav[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--thread)}
+@media (max-width:900px){.nav[aria-current="page"]::before{left:8px;right:8px;top:auto;bottom:-2px;height:2px;width:auto}}
+.nav svg{flex:none}
+.nav .count{margin-left:auto;font-family:var(--f-mono);font-size:11px;background:var(--rail-chip);color:#fff;border-radius:999px;padding:0 7px}
+.rail-foot{margin-top:auto;border-top:1px solid var(--rail-line);padding:12px 8px 2px;font-size:12px;display:grid;gap:8px}
+.who{display:flex;gap:10px;align-items:center;color:#fff}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--rail-chip);color:#fff;flex:none}
+
+.work{min-width:0;padding:22px 26px 30px;display:flex;flex-direction:column;gap:18px}
+@media (max-width:600px){.work{padding:16px}}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.topbar h3{font-size:26px;line-height:30px;letter-spacing:-.028em}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:4px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--warn-soft);color:var(--ink);font-size:13.5px}
+.banner svg{color:var(--warn);flex:none;margin-top:2px}
+.banner.bad{background:var(--bad-soft)}.banner.bad svg{color:var(--bad)}
+.banner.ok{background:var(--ok-soft)}.banner.ok svg{color:var(--ok)}
+.banner b{font-weight:600}
+
+[hidden]{display:none!important}
+.screen{display:flex;flex-direction:column;gap:18px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:1fr}}
+@media (max-width:640px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow-1);min-width:0}
+.card h4{font-size:17px;line-height:22px;letter-spacing:-.015em}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.kpi .v{font-family:var(--f-display);font-size:28px;line-height:32px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px}
+.kpi .s{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+.pill.plain::before{display:none}
+.ref{font-family:var(--f-mono);font-size:11.5px;background:var(--accent-soft);color:var(--accent);border-radius:var(--r-sm);padding:1px 6px;border:0;cursor:pointer;white-space:nowrap}
+.ref:hover{text-decoration:underline}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:550;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--action);color:var(--on-action);border-color:var(--action)}
+.btn.primary:hover{background:var(--action-hover)}
+.btn.ghost{border-color:transparent;background:none;color:var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:30px;padding:0 10px;font-size:12.5px}
+
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t .r{text-align:right}
+.tscroll{overflow-x:auto;margin:0 -6px}
+
+.seg{display:inline-flex;background:var(--sunk);border-radius:var(--r-md);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:8px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1);font-weight:550}
+
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.chk .ic.ok{background:var(--ok-soft);color:var(--ok)}
+.chk .ic.bad{background:var(--bad-soft);color:var(--bad)}
+.chk .ic.warn{background:var(--warn-soft);color:var(--warn)}
+.chk b{font-weight:550}
+
+.flag{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:grid;gap:10px;background:var(--surface)}
+.flag.done{background:var(--sunk)}
+.flag-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.quarantine{border:1px dashed var(--bad);border-radius:var(--r-sm);padding:10px 12px;font-family:var(--f-mono);font-size:12px;line-height:1.55;background:var(--bad-soft);color:var(--ink);overflow-wrap:anywhere}
+.quarantine mark{background:none;color:var(--bad);text-decoration:underline wavy;text-underline-offset:3px}
+.note{width:100%;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:8px 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink);resize:vertical;min-height:38px}
+
+.meter{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--ink)}
+.meter i.warn{background:var(--warn)}.meter i.bad{background:var(--bad)}
+.feed{display:grid}
+.feed-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.feed-row:last-child{border-bottom:0}
+@media (max-width:600px){.feed-row{grid-template-columns:1fr}}
+
+.field{display:grid;gap:6px}
+.field label{font-weight:550;font-size:13.5px}
+.field .row{display:flex;gap:12px;align-items:center}
+.field input[type=range]{flex:1;accent-color:var(--accent)}
+.field output{font-family:var(--f-mono);font-size:13px;min-width:110px;text-align:right}
+.diff{font-family:var(--f-mono);font-size:12px;color:var(--warn)}
+
+.tl{display:grid;gap:0;position:relative}
+.tl-item{display:grid;grid-template-columns:88px 18px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl-item .dot{width:10px;height:10px;border-radius:50%;background:var(--ink);margin-top:6px;justify-self:center;position:relative;z-index:1}
+.tl-item::after{content:"";position:absolute;left:105px;top:16px;bottom:0;width:1px;background:var(--line)}
+.tl-item:last-child::after{display:none}
+.tl-item .dot.ai{background:var(--accent)}.tl-item .dot.code{background:var(--ok)}.tl-item .dot.bad{background:var(--bad)}.tl-item .dot.person{background:var(--warn)}
+@media (max-width:600px){.tl-item{grid-template-columns:18px minmax(0,1fr)}.tl-item .when{grid-column:2}.tl-item::after{left:8px}}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--action);color:var(--on-action);padding:10px 16px;border-radius:var(--r-md);font-size:13.5px;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+svg text{font-family:var(--f-mono)}
+.chart-wrap{overflow-x:auto}
+
+/* ---------- Path-to-Yes applicant device ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.viewbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.viewbar .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.lg button{padding:8px 14px;font-size:13.5px;min-height:36px}
+.astage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.astage{grid-template-columns:1fr}}
+.device{border:1px solid var(--line);border-radius:32px;background:var(--bg);box-shadow:var(--shadow-lift);overflow:hidden;min-height:820px;display:flex;flex-direction:column}
+@media (max-width:480px){.device{border-radius:20px}}
+.dhead{background:var(--rail);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:2}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px}
+.dlogo{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:650;font-size:16px;letter-spacing:-.01em}
+.dlogo i{width:24px;height:24px;border-radius:6px;background:#12345e;display:grid;place-items:center;box-shadow:inset 0 -2px 0 var(--thread)}
+.askbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #2c4c7a;background:transparent;color:#fff;font-weight:550;font-size:13.5px;cursor:pointer}
+.askbtn:hover,.askbtn[aria-current="page"]{background:#173a66;border-color:var(--thread)}
+.askbtn:focus-visible,.tabs button:focus-visible{outline-color:var(--thread)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 10px}
+.tabs button{border:0;background:none;color:#b9c6db;min-height:44px;padding:0 9px;flex:1 0 auto;font-size:13.5px;cursor:pointer;white-space:nowrap;position:relative}
+.tabs button:hover{color:#fff}
+.tabs button[aria-current="page"]{color:#fff;font-weight:600}
+.tabs button[aria-current="page"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--thread)}
+.dbody{padding:20px 18px 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+.dbody h2{font-size:25px;line-height:30px;letter-spacing:-.025em}
+.dbody h2:focus{outline:none}
+.dbody h3{font-size:17px;line-height:22px;letter-spacing:-.015em}
+.dbody p{font-size:15px;line-height:23px}
+.sub{color:var(--muted);font-size:13.5px;line-height:20px}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:grid;gap:10px}
+.acard.way{border:1px solid var(--rail-line);background:var(--rail);color:#f4f7fb}
+.acard.way .eyebrow{color:var(--thread)}
+.acard.way p{color:#dce5f2}
+.acard.way .abtn.primary{background:var(--thread);color:#0a2540;border-color:var(--thread)}
+.acard.way .abtn.primary:hover{background:#efc55e}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;cursor:pointer;text-align:center}
+.abtn:hover{border-color:var(--ink)}
+.abtn.primary{background:var(--action);color:var(--on-action);border-color:var(--action)}
+.abtn.primary:hover{background:var(--action-hover)}
+.abtn.link{border-color:transparent;background:none;color:var(--accent);padding:0 6px;min-height:44px}
+.abtn.link:hover{text-decoration:underline}
+.abtn.full{width:100%}
+.abtn[disabled]{opacity:.45;cursor:not-allowed}
+.reason{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;cursor:pointer;display:grid;gap:8px;color:var(--ink)}
+.reason:hover{border-color:var(--accent)}
+.reason .rt{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.reason .rt b{font-weight:600;font-size:15px;line-height:21px}
+.reason .num{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none;margin-top:3px}
+.cmp{display:grid;gap:6px}
+.cmp .bar{height:10px;border-radius:999px;background:var(--sunk);position:relative}
+.cmp .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--warn)}
+.cmp .bar i.ok{background:var(--ok)}
+.cmp .bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px;text-decoration:none}
+.cmp .vals{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;flex-wrap:wrap}
+.cmp .vals b{font-weight:600}
+.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details.rights{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+details.rights summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:14px;list-style:none;justify-content:space-between}
+details.rights summary::-webkit-details-marker{display:none}
+details.rights summary::after{content:"+";font-family:var(--f-mono);color:var(--muted)}
+details.rights[open] summary::after{content:"–"}
+details.rights > div{padding:0 14px 14px;font-size:13.5px;line-height:20px;display:grid;gap:8px;color:var(--ink)}
+.block{display:grid;gap:6px}
+.block h4{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.block p,.block li{font-size:14.5px;line-height:22px}
+.block ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.code{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.stepper{display:grid;gap:6px}
+.stepper label{font-weight:600;font-size:14.5px}
+.stepper .hint{font-size:13px;color:var(--muted)}
+.stepper .ctrl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.stepper .ctrl button{min-height:48px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);font-size:20px;font-weight:500;cursor:pointer;color:var(--ink)}
+.stepper .ctrl button:hover{border-color:var(--ink)}
+.stepper input{min-height:48px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-family:var(--f-mono);font-size:16px;text-align:center;width:100%;padding:0 8px}
+.seg.full{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.seg.full button{min-height:40px;font-size:14px}
+.result{border-radius:var(--r-lg);padding:16px;display:grid;gap:10px;border:2px solid var(--line)}
+.result.likely{border-color:var(--ok);background:var(--ok-soft)}
+.result.close{border-color:var(--warn);background:var(--warn-soft)}
+.result.no{border-color:var(--line-strong);background:var(--surface)}
+.result .verdict{font-family:var(--f-display);font-size:21px;font-weight:650;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:14px;line-height:20px}
+.ck .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.ck .ic.ok{background:var(--ok);color:#fff}.ck .ic.no{background:var(--surface);border:2px solid var(--warn);color:var(--warn)}
+.ck .st{font-family:var(--f-mono);font-size:11.5px;font-weight:500;white-space:nowrap}
+.ck .st.ok{color:var(--ok)}.ck .st.no{color:var(--warn)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.drow:last-child{border-bottom:0}
+.drow b{font-weight:600;font-size:14.5px}
+.drow .v{font-family:var(--f-mono);font-size:14px;text-align:right}
+.drow .meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.drow .abtn.link{min-height:36px;font-size:13px;padding:0 4px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.score .big{font-family:var(--f-display);font-size:40px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.fieldset legend{font-weight:600;font-size:14.5px;margin-bottom:6px;padding:0}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);cursor:pointer;font-size:14.5px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+textarea.ta{width:100%;min-height:76px;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:10px 12px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--ink);resize:vertical}
+.incl{background:var(--sunk);border-radius:var(--r-md);padding:12px 14px;font-size:13.5px;line-height:20px}
+.incl ul{margin:6px 0 0;padding-left:18px}
+.steps{display:grid;gap:0;counter-reset:s}
+.steps li{list-style:none;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-family:var(--f-mono);font-size:12px;font-weight:600}
+.steps li.done::before{content:"✓";background:var(--ok);color:#fff}
+.steps{margin:0;padding:0}
+.datebig{font-family:var(--f-display);font-size:30px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.notes-panel{position:sticky;top:70px;display:grid;gap:14px}
+.notes-panel .card{display:grid;gap:10px}
+.notes-panel ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-family:var(--f-mono);font-size:11px;border-radius:999px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.tags span.law{background:var(--warn-soft);color:var(--warn)}
+.okbox{background:var(--ok-soft);border-radius:var(--r-md);padding:12px 14px;font-size:14px;line-height:21px;display:grid;gap:4px}
+.okbox b{font-weight:600}
+.infobox{background:var(--accent-soft);border-radius:var(--r-md);padding:12px 14px;font-size:14px;line-height:21px}
+/* staff */
+.qrow td:first-child{font-family:var(--f-mono);font-size:12px}
+.blindmask{border:1.5px dashed var(--line-strong);border-radius:var(--r-md);padding:20px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--sunk)}
+select.sel{min-height:36px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;padding:0 10px;width:100%}
+input.inp{min-height:36px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-family:var(--f-mono);font-size:13.5px;padding:0 10px;width:100%}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13.5px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){text-align:right;font-family:var(--f-mono);font-size:13px}
+.rail-logo{white-space:nowrap}
+@media (max-width:600px){.kv{grid-template-columns:1fr;gap:0}.kv span:nth-child(even){text-align:left;margin-bottom:8px}}
+.lab{font-weight:550;font-size:13px;display:block;margin-bottom:4px}
+.facts a{color:var(--accent)}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:28px}
+.howto .card p{font-size:13.5px;color:var(--muted);margin-top:6px}
+footer{padding-block:48px 56px;color:var(--muted);font-size:13px}
+</style>
+<script>document.documentElement.lang="en"</script>
+<main>
+<header class="wrap hero">
+  <div>
+    <div class="brand">
+      <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c4 0 5-12 9-12h7"/><path d="M16 2l4 4-4 4"/></svg></span>
+      <span class="eyebrow">Concept product · AI credit decisions</span>
+    </div>
+    <h1>Path-to-Yes. <em>A credit decline that shows the way back.</em></h1>
+    <p class="lede">A clickable prototype of an adverse action page. Instead of a letter of reason codes, a declined applicant sees the specific reasons, what would change the answer, when to reapply and how to reach a person. Behind it, underwriters review without anchoring on the model, and compliance can prove every reason was true.</p>
+  </div>
+  <div class="facts">
+    <div><span class="eyebrow">Lender</span><b>Tidewell Bank (fictional)</b></div>
+    <div><span class="eyebrow">Applicants</span><b>Rosa Delgado, Marcus Bell</b></div>
+    <div><span class="eyebrow">Rules</span><b>Reg B, FCRA, EU AI Act Art. 86</b></div>
+    <div><span class="eyebrow">Accessibility</span><b>WCAG 2.2 AA target</b></div>
+  </div>
+</header>
+
+<section class="cs wrap" id="prototype" style="padding-top:20px">
+  <div class="cs-head">
+    <span class="eyebrow">Interactive prototype</span>
+    <h2>Try it: a declined loan, from both sides of the counter</h2>
+    <p>Pick a scenario, or switch between the applicant's phone and the bank's staff tools. Everything is clickable and works with a keyboard. The design notes beside the phone explain each screen.</p>
+  </div>
+  <div class="scen-bar" role="group" aria-label="Guided scenarios">
+    <button class="chip" data-scen="A"><span class="mono">A</span>Rosa reads her decision</button>
+    <button class="chip" data-scen="B"><span class="mono">B</span>Rosa plans her path</button>
+    <button class="chip" data-scen="C"><span class="mono">C</span>Marcus checks his data</button>
+    <button class="chip" data-scen="D"><span class="mono">D</span>Marcus asks a person</button>
+    <button class="chip" data-scen="E"><span class="mono">E</span>Priya reviews the case</button>
+    <button class="chip" data-scen="F"><span class="mono">F</span>Grace checks notice quality</button>
+    <button class="chip" id="resetAll"><span class="mono">↺</span>Reset prototype</button>
+  </div>
+  <div class="viewbar">
+    <div class="grp"><span class="small muted" id="viewLbl">View</span><div class="seg lg" role="group" aria-labelledby="viewLbl" id="viewSeg"><button data-view="applicant">Applicant's phone</button><button data-view="staff">Bank staff</button></div></div>
+    <div class="grp" id="whoGrp"><span class="small muted" id="whoLbl">Applicant</span><div class="seg lg" role="group" aria-labelledby="whoLbl" id="whoSeg"><button data-who="rosa">Rosa Delgado</button><button data-who="marcus">Marcus Bell</button></div></div>
+  </div>
+
+  <div id="applicantView" class="astage">
+    <div class="device" role="region" aria-label="Tidewell Bank decision page, as the applicant sees it on a phone">
+      <div class="dhead">
+        <div class="dtop"><span class="dlogo"><i aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2.4" stroke-linecap="round"><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/></svg></i>Tidewell Bank</span>
+          <button class="askbtn" data-go="ask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ask a person</button></div>
+        <nav class="tabs" aria-label="Decision page sections" id="tabs">
+          <button data-go="decision">Decision</button><button data-go="reasons">Reasons</button><button data-go="options">Options</button><button data-go="data">Data</button><button data-go="plan">Plan</button>
+        </nav>
+      </div>
+      <div class="dbody" id="dbody"></div>
+    </div>
+    <aside class="notes-panel" aria-label="Design notes for this screen" id="notes"></aside>
+  </div>
+
+  <div id="staffView" hidden>
+    <div class="app">
+      <div class="rail">
+        <div class="rail-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c4 0 5-12 9-12h7"/><path d="M16 2l4 4-4 4"/></svg>Path-to-Yes</div>
+        <nav class="rail-group" aria-label="Underwriting"><span class="rail-label">Underwriting</span>
+          <button class="nav" data-staff="queue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Review queue<span class="count" id="qCount">4</span></button>
+          <button class="nav" data-staff="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Case review</button>
+        </nav>
+        <nav class="rail-group" aria-label="Governance"><span class="rail-label">Governance</span>
+          <button class="nav" data-staff="quality"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Notice quality</button>
+        </nav>
+        <div class="rail-foot"><div class="who"><span class="av" id="staffAv">PR</span><div><div id="staffName">Priya Raman</div><div style="color:var(--rail-dim)" id="staffRole">Underwriter</div></div></div><div style="color:var(--rail-dim)" class="mono">Tidewell Bank · Consumer lending</div></div>
+      </div>
+      <div class="work" id="work" role="region" aria-label="Staff workspace"></div>
+    </div>
+  </div>
+
+  <div class="howto">
+    <div class="card"><span class="eyebrow">Same design system as Keel</span><p>Navy rail, trust blue, gold only on navy, Schibsted Grotesk, Geist and Geist Mono. Light and dark themes follow your device.</p></div>
+    <div class="card"><span class="eyebrow">The numbers add up</span><p>The estimate uses Rosa's real figures: card balances, debt payments, income and a 13.9% APR. Change them and both checks recompute.</p></div>
+    <div class="card"><span class="eyebrow">Design process</span><p>Personas, scenarios, use cases, storyboards, wireframes and the accessibility checklist are on the companion page, <a href="/path-to-yes-process">Path-to-Yes Design Process</a>.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><p>Path-to-Yes is a concept by Cecile for The Future of Finance project, the second prototype after Keel. Tidewell Bank, Crestline Credit Bureau, Brightline Wireless and all people shown are fictional. Figures are illustrative. Regulatory references are not legal advice.</p></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pct=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';
+const ICON={ok:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',no:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'};
+
+/* ---------- Rosa's numbers (illustrative) ---------- */
+const R={limit:10000,bal:7400,debt:1520,minRate:.03,income:4200,apr:.139,utilMax:.56,dtiMax:.43};
+const pmt=(L,n)=>{const r=R.apr/12;return L*r/(1-Math.pow(1+r,-n))};
+function est(P,L,n){const bal=R.bal-P;const util=bal/R.limit;const debt=R.debt-R.minRate*P;const pay=pmt(L,n);const dti=(debt+pay)/R.income;const u=util<=R.utilMax+1e-9,d=dti<=R.dtiMax+1e-9;const v=u&&d?'likely':(u||d)?'close':'no';return{bal,util,dti,pay,u,d,v}}
+
+const init=()=>({view:'applicant',who:'rosa',screen:'decision',staff:'queue',
+ rosa:{P:0,L:12000,n:48,saved:false,reminder:'text',disputes:{},asked:false,precheck:false,reasonOpen:0},
+ marcus:{linked:false,uploaded:false,disputes:{},asked:false,decided:false,reasonOpen:0},
+ review:{call:null,conf:null,revealed:false,final:'approve',amount:8000,reason:'',done:false},
+ quality:{t14:'active',retireReason:''}});
+let S=init();
+
+/* ---------- applicant content ---------- */
+const A={
+ rosa:{name:'Rosa Delgado',amount:12000,term:48,product:'Personal loan',purpose:'Roof repair',app:'APP-20931',
+  reasons:[
+   {t:'Your card balances are high compared with your limits',code:'R03 · Proportion of balances to credit limits on revolving accounts is too high',you:'74% used',want:'about 56% or less',youV:.74,wantV:.56,
+    mean:'You are using $7,400 of your $10,000 in card limits. Lenders see high use of available credit as a sign that a new loan could be hard to repay.',
+    can:['Pay your card balances down. About $1,800 would bring you to 56%.','Keep balances low until your next statement reports them.','Avoid opening new cards to raise your limits right before you reapply.'],
+    src:'Crestline Credit Bureau report, 16 Nov 2026'},
+   {t:'Your debt payments would be high compared with your income',code:'R01 · Excessive obligations in relation to income',you:'44% with this loan',want:'43% or less',youV:.44,wantV:.43,
+    mean:'Your current debt payments are $1,520 a month and this loan would add about $327. That would be 44% of your $4,200 monthly income.',
+    can:['Paying cards down also lowers your minimum payments.','A smaller amount or a longer term lowers the new payment.','If your income has gone up, tell us and we will recheck.'],
+    src:'Crestline Credit Bureau report and the income on your application'}],
+  factors:['Proportion of balances to credit limits is too high','Delinquency in the last 12 months (30 days late, Aug 2026)','Number of recent inquiries','Length of credit history'],score:641,
+  data:[['cards','Card balances','$7,400 of $10,000','Crestline · 16 Nov 2026'],['debt','Monthly debt payments','$1,520','Crestline · 16 Nov 2026'],['income','Monthly income','$4,200','You told us · 14 Nov 2026'],['late','Late payments, last 12 months','1 (Aug 2026)','Crestline · 16 Nov 2026'],['inq','Credit checks, last 12 months','2','Crestline · 16 Nov 2026']]},
+ marcus:{name:'Marcus Bell',amount:10000,term:36,product:'Personal loan',purpose:'Work van repair',app:'APP-20964',
+  reasons:[
+   {t:'We couldn\'t verify your income',code:'R12 · Unable to verify income',you:'Self-employed, no pay records on file',want:'Proof of income',
+    mean:'You told us you earn about $5,900 a month from your electrical business. Without pay stubs or bank records, our system could not confirm it.',
+    can:['Link your bank account (read-only) so we can see 24 months of deposits.','Or upload your last two years of tax returns or 1099 forms.'],src:'Your application, 13 Nov 2026'},
+   {t:'Your credit history is short',code:'R05 · Limited credit experience',you:'2 accounts, oldest 3 years',want:'Longer history, or other proof you repay',
+    mean:'You have two credit accounts, and the oldest is three years old. Short histories give our model less to go on, so it is more cautious.',
+    can:['Proof of steady income can make up for a short history when a person reviews it.','Paying existing accounts on time builds history month by month.'],src:'Crestline Credit Bureau report, 13 Nov 2026'},
+   {t:'There is a collection account on your credit report',code:'R08 · Collection action',you:'$640 · Brightline Wireless · 2025',want:'No recent collections',
+    mean:'Your report shows a $640 debt from Brightline Wireless that was sent to collections in 2025.',
+    can:['If this is not yours, dispute it here. We will pause and recheck without it.','If it is yours, paying it or setting up a plan helps over time.'],src:'Crestline Credit Bureau report, 13 Nov 2026'}],
+  factors:['Length of credit history','Number of accounts','Collection account reported','Lack of recent installment loan information'],score:655,
+  data:[['inc','Monthly income','$5,900 (not verified)','You told us · 13 Nov 2026'],['accts','Credit accounts','2 · oldest 3 years','Crestline · 13 Nov 2026'],['coll','Collection account','$640 · Brightline Wireless','Crestline · 13 Nov 2026'],['debt','Monthly debt payments','$410','Crestline · 13 Nov 2026']]}
+};
+
+const NOTES={
+ decision:{t:'Your decision',b:['<b>Answer first.</b> One sentence with the amount and the word "today", so it reads as a point in time, not a verdict on the person.','<b>The way forward comes before the reasons.</b> The navy card is the one place gold appears in the app, drawing the eye to the next step.','<b>Reasons are capped at four</b> and ordered by weight. Each card shows the person\'s number next to what the bank looks for, in text as well as a bar.','<b>The formal notice is on the page</b>, in "Your rights", so nothing legally required is lost.'],tags:['Reg B §1002.9','EU AI Act Art. 86','WCAG 1.4.1','WCAG 3.2.6'],law:[0,1]},
+ reasons:{t:'Reasons, explained',b:['<b>Layered explanation:</b> a plain title, then what it means, what you can do, and how we know. The official reason code sits underneath for reference.','<b>Actions before background.</b> Every reason links into the planner, preset for that reason.','<b>Disputes start here.</b> "This isn\'t right" opens the data screen at the right row.'],tags:['Reg B specific reasons','FCRA','WCAG 1.3.1','Plain language'],law:[0,1]},
+ options:{t:'What would change the answer',b:['<b>Same model and policy version</b> as the decision, so estimates never contradict the reasons.','<b>No drag-only sliders.</b> Minus and plus buttons and a typed amount, all 48px targets (WCAG 2.5.7, 2.5.8).','<b>The result is announced</b> to screen readers when it changes (WCAG 4.1.3), and says "likely", "close" or "not yet" in words.','<b>Guardrails in code:</b> only actionable, feasible changes appear. Nothing about who you are or where you live, and never "borrow to fix a ratio".'],tags:['Counterfactual guardrails','WCAG 2.5.7','WCAG 4.1.3','Honest uncertainty'],law:[]},
+ optionsM:{t:'When an estimate would not be honest',b:['<b>Thin files get no number.</b> With two accounts the model\'s estimate is unreliable, so code withholds it and routes the case to a person instead.','<b>Actions are still concrete:</b> verify income, dispute what is wrong, ask for review.','<b>This is a guardrail outcome</b>, logged as "unreliable estimate" in the bank\'s Notice Quality monitor.'],tags:['Honest uncertainty','Human oversight','EU AI Act Art. 14'],law:[2]},
+ data:{t:'Your data',b:['<b>Every value has a source and a date</b>, and its own "This isn\'t right" button that starts a pre-filled dispute.','<b>The credit score is shown separately</b> from the reasons, as FCRA requires, with the bureau\'s contact and the free-report right.','<b>Bank data is opt-in</b>, read-only and revocable, explained in one sentence before the person agrees.'],tags:['FCRA §615(a)','Colorado SB 26-189','WCAG 3.3.7','Consent'],law:[0,1]},
+ plan:{t:'Your plan',b:['<b>The reapply date is set by code</b> from bureau reporting cycles, so people do not reapply before their changes show.','<b>Reminders are opt-in.</b> Texts never contain personal details.','<b>A soft pre-check</b> tells the truth: if balances have not reported yet, it says "not yet" instead of inviting a hard inquiry.'],tags:['Soft inquiry','Reg B retention','Plain language'],law:[]},
+ ask:{t:'Ask a person',b:['<b>Same place on every screen:</b> top right, same words (consistent help, WCAG 3.2.6).','<b>Pre-filled</b> with the application, reasons and any disputes, so nothing is typed twice (WCAG 3.3.7). No sign-in puzzle (3.3.8).','<b>A reference number and a date</b> make it a tracked human review, the route EU and Colorado rules require.'],tags:['GDPR Art. 22(3)','EU AI Act Art. 14','WCAG 3.3.7','WCAG 3.3.8'],law:[0,1]}
+};
+
+/* ---------- render: applicant ---------- */
+function cmpBar(r){if(r.youV==null)return '';const ok=r.youV<=r.wantV;return `<div class="cmp" aria-hidden="true"><div class="bar"><i class="${ok?'ok':''}" style="width:${Math.min(100,r.youV*100)}%"></i><s style="left:${r.wantV*100}%"></s></div></div>`}
+function reasonCard(r,i,total){return `<button class="reason" data-reason="${i}"><span class="rt"><b>${r.t}</b><span class="num">${i+1} of ${total}</span></span>${cmpBar(r)}<span class="cmp"><span class="vals"><span>You: <b>${r.you}</b></span><span>We look for: <b>${r.want}</b></span></span></span></button>`}
+
+function scrDecision(){
+ const a=A[S.who],m=S.marcus;
+ if(S.who==='marcus'&&S.review.done){return `<span class="eyebrow">Updated ${'Wed 2 Dec 2026'}</span><h2 tabindex="-1">A person reviewed your application. We can offer you ${money(S.review.amount)}.</h2>
+  <p class="sub">Reviewed by an underwriter after your request PTY-48213. Your verified bank deposits made the difference.</p>
+  <div class="okbox"><b>Offer: ${money(S.review.amount)} over 36 months at 13.9% APR</b><span>About ${money(pmt(S.review.amount,36))} a month. This is less than the $10,000 you asked for. If you'd rather not accept it, you'll get an updated notice explaining why.</span></div>
+  <div class="qlinks"><button class="abtn primary" data-toast="In the pilot this opens the loan agreement.">Review the offer</button><button class="abtn" data-go="ask">Talk to someone</button></div>`+rights()}
+ const top=S.who==='rosa'
+  ?`<div class="acard way"><span class="eyebrow">What would change the answer</span><p>Paying your card balances down by about <b style="color:#fff">$1,800</b> would likely change our answer, based on the same model that made this decision.</p><button class="abtn primary full" data-go="options">See your options</button></div>`
+  :`<div class="acard way"><span class="eyebrow">What would change the answer</span><p>Proof of your income is the change most likely to matter. A person can review it alongside your history.</p><button class="abtn primary full" data-go="data" data-focus="income">Add proof of income</button></div>`;
+ return `<span class="eyebrow">${a.product} · ${a.app}</span>
+  <h2 tabindex="-1">We can't approve your ${money(a.amount)} loan today.</h2>
+  <p class="sub">${a.purpose} · ${a.term} months · decided ${S.who==='rosa'?'Tue 17 Nov 2026':'Mon 16 Nov 2026'}. This is not a judgment of you, and it can change.</p>
+  ${top}
+  <div style="display:grid;gap:10px"><h3>Why we decided this</h3>${a.reasons.map((r,i)=>reasonCard(r,i,a.reasons.length)).join('')}</div>
+  <div class="qlinks"><button class="abtn" data-go="data">Check your data</button><button class="abtn" data-go="${S.who==='rosa'?'plan':'ask'}">${S.who==='rosa'?'Your plan':'Ask a person'}</button></div>
+  ${rights()}`}
+
+function rights(){const a=A[S.who];return `<details class="rights"><summary>Your rights and the formal notice</summary><div>
+  <p>The federal Equal Credit Opportunity Act prohibits creditors from discriminating against credit applicants on the basis of race, color, religion, national origin, sex, marital status or age (if you are old enough to enter a contract), because all or part of your income comes from public assistance, or because you have in good faith used your rights under the Consumer Credit Protection Act. The federal agency that oversees Tidewell Bank is the Consumer Financial Protection Bureau.</p>
+  <p>We used information from Crestline Credit Bureau. Crestline did not make this decision and cannot tell you why it was made. You can get a free copy of your report from Crestline within 60 days and dispute anything that is wrong. Your credit score and its key factors are on <button class="abtn link" style="min-height:24px;padding:0" data-go="data">Your data</button>.</p>
+  <p>How automated scoring was used: a statistical model, version m-2026.10, assessed your application against Tidewell's lending policy. The reasons above are the factors that most affected its result. You can ask a person to review the decision.</p>
+  <button class="abtn" data-toast="In the pilot this downloads a tagged, screen-reader friendly PDF of the formal notice.">Download the formal notice (PDF)</button></div></details>`}
+
+function scrReasons(){const a=A[S.who],st=S[S.who];const r=a.reasons[st.reasonOpen]||a.reasons[0];
+ return `<span class="eyebrow">Reason ${st.reasonOpen+1} of ${a.reasons.length}</span>
+  <h2 tabindex="-1">${r.t}</h2>
+  <div class="seg full" role="group" aria-label="Choose a reason" style="grid-template-columns:repeat(${a.reasons.length},1fr)">${a.reasons.map((x,i)=>`<button data-reason-tab="${i}" aria-pressed="${i===st.reasonOpen}">Reason ${i+1}</button>`).join('')}</div>
+  <div class="acard">${cmpBar(r)}<span class="cmp"><span class="vals"><span>You: <b>${r.you}</b></span><span>We look for: <b>${r.want}</b></span></span></span></div>
+  <div class="block"><h4>What this means</h4><p>${r.mean}</p></div>
+  <div class="block"><h4>What you can do</h4><ul>${r.can.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${S.who==='rosa'?`<button class="abtn primary full" data-go="options">Try a change and see the estimate</button>`:`<button class="abtn primary full" data-go="data">Go to your data</button>`}
+  <div class="block"><h4>How we know</h4><p>${r.src}.</p><span class="code">Notice code ${r.code}</span></div>
+  <button class="abtn link" data-go="data" style="justify-content:flex-start">This isn't right? Check and correct your data</button>`}
+
+function scrOptions(){
+ if(S.who==='marcus'){const m=S.marcus;return `<span class="eyebrow">What would change the answer</span><h2 tabindex="-1">A person is the best next step for your application</h2>
+  <div class="infobox">With a short credit history, our model can't give you a reliable estimate. Rather than guess, we'll have an underwriter look at your file with any proof you add.</div>
+  <ol class="steps">
+   <li class="${m.linked||m.uploaded?'done':''}"><div><b>Add proof of income</b><p class="sub">Most likely to change the answer. ${m.linked?'Done: bank account linked.':m.uploaded?'Done: documents uploaded.':''}</p>${m.linked||m.uploaded?'':`<button class="abtn" data-go="data" data-focus="income" style="margin-top:8px">Add proof</button>`}</div></li>
+   <li class="${m.disputes.coll?'done':''}"><div><b>Dispute anything that isn't yours</b><p class="sub">${m.disputes.coll?'Done: Brightline Wireless collection disputed (ref D-77102).':'For example, the $640 collection account.'}</p>${m.disputes.coll?'':`<button class="abtn" data-go="data" style="margin-top:8px">Check your data</button>`}</div></li>
+   <li class="${m.asked?'done':''}"><div><b>Ask a person to review</b><p class="sub">${m.asked?'Requested: PTY-48213, decision by Thu 3 Dec.':'Your request is filled in for you.'}</p>${m.asked?'':`<button class="abtn primary" data-go="ask" style="margin-top:8px">Ask a person</button>`}</div></li>
+  </ol>`}
+ const r=S.rosa,e=est(r.P,r.L,r.n);
+ return `<span class="eyebrow">What would change the answer</span><h2 tabindex="-1">Try a change and see the estimate</h2>
+  <p class="sub">Uses the same model and policy as your decision (m-2026.10). Checking does not affect your credit score.</p>
+  <div class="stepper"><label for="inP">Pay down your card balances by</label><span class="hint" id="hP">From your own savings or income. You owe $7,400 in total.</span>
+   <div class="ctrl"><button data-step="P" data-d="-100" aria-label="Pay down $100 less">−</button><input id="inP" inputmode="numeric" value="${money(r.P)}" aria-describedby="hP"><button data-step="P" data-d="100" aria-label="Pay down $100 more">+</button></div></div>
+  <div class="stepper"><label for="inL">Loan amount</label>
+   <div class="ctrl"><button data-step="L" data-d="-500" aria-label="Borrow $500 less">−</button><input id="inL" inputmode="numeric" value="${money(r.L)}"><button data-step="L" data-d="500" aria-label="Borrow $500 more">+</button></div></div>
+  <div class="stepper"><span id="termLbl" style="font-weight:600;font-size:14.5px">Term</span><div class="seg full" role="group" aria-labelledby="termLbl">${[36,48,60].map(n=>`<button data-term="${n}" aria-pressed="${r.n===n}">${n} months</button>`).join('')}</div></div>
+  <div id="resBox" aria-live="polite" aria-atomic="true">${resultHTML(e)}</div>
+  <div class="qlinks"><button class="abtn" data-act="resetPlan">Reset</button><button class="abtn primary" data-act="savePlan">Save this plan</button></div>
+  <details class="rights"><summary>Why we don't suggest other changes</summary><div><p>We only show changes you can realistically make and that relate to the reasons for this decision. We never suggest opening new credit to lower a ratio, moving, or anything about who you are. Estimates that fail these checks are blocked before you see them.</p></div></details>`}
+
+function resultHTML(e){const lab={likely:'Likely approved',close:'Close, but not yet',no:'Not yet likely'}[e.v];
+ const ck=(ok,t,val,goal)=>`<div class="ck"><span class="ic ${ok?'ok':'no'}">${ok?ICON.ok:ICON.no}</span><span>${t}<br><span class="sub">${val} · we look for ${goal}</span></span><span class="st ${ok?'ok':'no'}">${ok?'Met':'Not yet'}</span></div>`;
+ return `<div class="result ${e.v}"><span class="eyebrow">Estimate</span><span class="verdict">${lab}</span>
+  ${ck(e.u,'Card balances compared with limits',`${pct(e.util)} (${money(e.bal)})`,'56% or less')}
+  ${ck(e.d,'Debt payments compared with income',`${pct(e.dti)} · new payment about ${money(e.pay)} a month`,'43% or less')}
+  <span class="sub">An estimate based on today's data, not a promise. Your final answer comes when you reapply.</span></div>`}
+
+function updatePlanner(){const r=S.rosa,e=est(r.P,r.L,r.n);const box=$('#resBox');if(box)box.innerHTML=resultHTML(e)}
+
+function scrData(){const a=A[S.who],st=S[S.who];
+ const rows=a.data.map(d=>{const disp=st.disputes[d[0]];return `<div class="drow" id="row-${d[0]}"><b>${d[1]}</b><span class="v">${d[2]}</span><div class="meta"><span>${d[3]}</span>${disp?`<span class="pill warn">Disputed · ref ${disp}</span>`:`<button class="abtn link" data-dispute="${d[0]}" aria-label="This isn't right: ${d[1]}">This isn't right</button>`}</div></div>`}).join('');
+ const inc=S.who==='marcus'?`<div class="acard" id="incomeCard"><h3>Add proof of income</h3>${S.marcus.linked?`<div class="okbox"><b>Bank account linked, read-only</b><span>24 months of deposits shared · average $5,900 a month. <button class="abtn link" style="min-height:24px;padding:0" data-act="unlink">Turn off sharing</button></span></div>`:`<p class="sub">Link your bank account so we can see your deposits for the last 24 months. We can't move money or see your login, and you can turn it off at any time.</p><button class="abtn primary full" data-act="link">Link my bank account (read-only)</button>`}
+   <label class="abtn full" for="upl" style="cursor:pointer">${S.marcus.uploaded?'Documents uploaded ✓':'Or upload tax returns or 1099s'}</label><input type="file" id="upl" multiple style="position:absolute;width:1px;height:1px;opacity:0" accept=".pdf,.jpg,.png"></div>`:'';
+ return `<span class="eyebrow">Your data</span><h2 tabindex="-1">The information we used</h2>
+  <p class="sub">If anything is wrong, tell us. We'll pause, check it and recheck your application without it.</p>
+  <div class="acard" style="padding:4px 16px">${rows}</div>
+  ${inc}
+  <div class="acard"><h3>Your credit score</h3><div class="score"><span class="big">${a.score}</span><span class="sub">Crestline Credit Bureau, ${S.who==='rosa'?'16':'13'} Nov 2026. Scores range from 300 to 850. Your score is one input; it is not the decision.</span></div>
+   <div class="block"><h4>Key factors that affected your score</h4><ul>${a.factors.map(f=>`<li>${f}</li>`).join('')}</ul></div></div>
+  <details class="rights"><summary>Your rights about this information</summary><div><p>You can get a free copy of your credit report from Crestline Credit Bureau within 60 days: crestline.example, 1-800-555-0142, PO Box 4410, Columbus, OH 43216. You can dispute anything inaccurate or incomplete with Crestline directly, or start here and we'll send it for you.</p></div></details>`}
+
+function scrPlan(){
+ if(S.who==='marcus'){return scrOptions().replace('A person is the best next step for your application','Your path to yes').replace('<span class="eyebrow">What would change the answer</span>','<span class="eyebrow">Your plan</span>')}
+ const r=S.rosa,e=est(r.P,r.L,r.n);
+ if(!r.saved)return `<span class="eyebrow">Your plan</span><h2 tabindex="-1">You haven't saved a plan yet</h2><p class="sub">Try a change in the planner and save it. We'll set a date to reapply and remind you, if you want.</p><button class="abtn primary full" data-go="options">Open the planner</button>`;
+ return `<span class="eyebrow">Your plan · saved Tue 17 Nov 2026</span><h2 tabindex="-1">Your path to yes</h2>
+  <ol class="steps">
+   ${r.P>0?`<li><div><b>Pay your cards down by ${money(r.P)}</b><p class="sub">Brings your balances to ${money(e.bal)}, ${pct(e.util)} of your limits.</p></div></li>`:''}
+   <li><div><b>Wait for your next card statement to report</b><p class="sub">Card companies report balances to the bureau about once a month.</p></div></li>
+   <li><div><b>Reapply for ${money(r.L)} over ${r.n} months</b><p class="sub">Estimated payment about ${money(e.pay)} a month. Estimate today: ${({likely:'likely approved',close:'close',no:'not yet likely'})[e.v]}.</p></div></li>
+  </ol>
+  <div class="acard"><span class="eyebrow">Reapply on or after</span><span class="datebig">Mon 4 Jan 2027</span><span class="sub">That leaves time for two statements to report your lower balances.</span>
+   <span id="remLbl" style="font-weight:600;font-size:14.5px;margin-top:6px">Remind me</span><div class="seg full" role="group" aria-labelledby="remLbl">${[['text','By text'],['email','By email'],['off','No thanks']].map(o=>`<button data-rem="${o[0]}" aria-pressed="${r.reminder===o[0]}">${o[1]}</button>`).join('')}</div></div>
+  <div class="acard"><h3>Check before you apply</h3><p class="sub">A soft check doesn't affect your score. It tells you whether your changes have reported yet.</p>
+   <div aria-live="polite">${r.precheck?`<div class="infobox"><b>Not yet.</b> Your card balances still report as $7,400 as of 16 Nov 2026. Try again after your next statement, around 15 Dec.</div>`:''}</div>
+   <button class="abtn full" data-act="precheck">Run a soft check now</button></div>
+  <button class="abtn link" data-go="options" style="justify-content:flex-start">Change my plan</button>`}
+
+function scrAsk(){const a=A[S.who],st=S[S.who];
+ if(st.asked){const ref=S.who==='rosa'?'PTY-48207':'PTY-48213';return `<span class="eyebrow">Ask a person</span><h2 tabindex="-1">Your request is in</h2>
+  <div class="okbox"><b>Reference ${ref}</b><span>An underwriter will review your application and contact you ${st.contact==='phone'?'by phone':st.contact==='text'?'by text':st.contact==='relay'?'through your relay service':'by email'}. You'll have a decision by <b>Thu 3 Dec 2026</b>.</span></div>
+  <ol class="steps"><li class="done"><div><b>Request received</b><p class="sub">Thu 19 Nov 2026</p></div></li><li><div><b>An underwriter reviews your file</b><p class="sub">Including anything you've added or disputed.</p></div></li><li><div><b>You get a decision and, if it changes, a new notice</b></div></li></ol>
+  <button class="abtn" data-go="decision">Back to your decision</button>`}
+ const disp=Object.keys(st.disputes).length;
+ return `<span class="eyebrow">Ask a person</span><h2 tabindex="-1">Ask a person to review your application</h2>
+  <p class="sub">A Tidewell underwriter, not the model, will look at your file.</p>
+  <div class="incl"><b>Already included, no need to retype:</b><ul><li>Your application ${a.app}, ${money(a.amount)}</li><li>The ${a.reasons.length} reasons for our decision</li>${disp?`<li>${disp} item${disp>1?'s':''} you disputed</li>`:''}${S.who==='marcus'&&(S.marcus.linked||S.marcus.uploaded)?'<li>Your proof of income</li>':''}</ul></div>
+  <form id="askForm" style="display:grid;gap:16px" novalidate>
+   <fieldset class="fieldset"><legend>What should we look at? (optional)</legend>
+    ${(S.who==='rosa'?['My income has changed','Information in my report is wrong','Something else']:['My income from self-employment','A collection account that isn\'t mine','Something else']).map((t,i)=>`<label class="opt"><input type="checkbox" name="what" value="${i}" ${S.who==='marcus'&&i<2?'checked':''}>${t}</label>`).join('')}</fieldset>
+   <div><label class="lab" for="askNote" style="font-size:14.5px;font-weight:600">Anything you'd like to add? (optional)</label><textarea class="ta" id="askNote"></textarea></div>
+   <fieldset class="fieldset"><legend>How should we reach you?</legend>
+    ${[['phone','Phone call'],['email','Email'],['text','Text message'],['relay','Relay service (TTY or video)']].map((o,i)=>`<label class="opt"><input type="radio" name="contact" value="${o[0]}" ${(S.who==='marcus'?o[0]==='phone':o[0]==='email')?'checked':''}>${o[1]}</label>`).join('')}</fieldset>
+   <div><label class="lab" for="askAcc" style="font-size:14.5px;font-weight:600">Anything that would help us help you? (optional)</label><span class="sub" id="accHint">For example a screen reader, large print or an interpreter.</span><textarea class="ta" id="askAcc" aria-describedby="accHint">${S.who==='marcus'?'I use VoiceOver. Please send documents as accessible files.':''}</textarea></div>
+   <button class="abtn primary full" type="submit">Send request</button>
+  </form>`}
+
+const SCR={decision:scrDecision,reasons:scrReasons,options:scrOptions,data:scrData,plan:scrPlan,ask:scrAsk};
+
+function renderNotes(){const key=S.screen==='options'&&S.who==='marcus'?'optionsM':S.screen==='plan'&&S.who==='marcus'?'optionsM':S.screen;const n=NOTES[key];
+ const persona=S.who==='rosa'?'<b>Rosa Delgado</b>, 34, reads on her phone at lunch. Declined for $12,000 on card use and debt-to-income.':'<b>Marcus Bell</b>, 58, self-employed, uses VoiceOver at 200% zoom. Declined for $10,000 on unverified income and a thin file.';
+ $('#notes').innerHTML=`<div class="card"><span class="eyebrow">Design notes · ${n.t}</span><ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${n.tags.map((t,i)=>`<span class="${n.law.includes(i)?'law':''}">${t}</span>`).join('')}</div></div>
+  <div class="card"><span class="eyebrow">Viewing as</span><p class="small">${persona}</p></div>`}
+
+function renderApplicant(focus){
+ $('#dbody').innerHTML=SCR[S.screen]();
+ $$('#tabs button').forEach(b=>b.toggleAttribute('aria-current',false));
+ const t=$(`#tabs button[data-go="${S.screen}"]`);if(t)t.setAttribute('aria-current','page');
+ const ask=$('.askbtn');ask.toggleAttribute('aria-current',false);if(S.screen==='ask')ask.setAttribute('aria-current','page');
+ renderNotes();
+ if(focus){const h=$('#dbody h2');if(h)h.focus({preventScroll:true});if(typeof focus==='string'){const el=document.getElementById(focus==='income'?'incomeCard':focus);if(el)el.scrollIntoView({block:'center'})}}
+}
+
+/* ---------- render: staff ---------- */
+const QUEUE=()=>[
+ ...(S.marcus.asked&&!S.review.done?[['PTY-48213','Marcus Bell','Human review · dispute · income added','Thu 3 Dec','bad','Screen reader; phone callback']]:[]),
+ ...(S.rosa.asked?[['PTY-48207','Rosa Delgado','Human review','Thu 3 Dec','warn','—']]:[]),
+ ['PTY-48176','Anna Fischer','Second look · DTI near limit','Mon 30 Nov','bad','—'],
+ ['PTY-48190','James Okoro','Human review','Tue 1 Dec','warn','Interpreter: Yoruba'],
+ ['PTY-48201','Linh Nguyen','Data dispute · income','Wed 2 Dec','warn','—'],
+ ['PTY-48222','Daniel Ruiz','Second look','Fri 4 Dec','plain','Large print']
+];
+function stQueue(){const q=QUEUE();return `<div class="topbar"><div><div class="crumb">Tidewell Bank · Thu 19 Nov 2026</div><h3>Review queue</h3></div><span class="pill info plain">${q.length} open · 0 overdue</span></div>
+ <div class="card"><div class="card-head"><h4>Sorted by notice deadline</h4><span class="small muted">Accommodations shown before you open a case</span></div><div class="tscroll"><table class="t"><thead><tr><th>Ref</th><th>Applicant</th><th>Request</th><th>Decision due</th><th>Accommodation</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+ ${q.map(r=>`<tr class="qrow"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[4]}">${r[3]}</span></td><td class="small">${r[5]}</td><td class="r">${r[0]==='PTY-48213'?`<button class="btn sm primary" data-staff="case">Open</button>`:`<button class="btn sm" data-toast="In this prototype only Marcus Bell's case is built out.">Open</button>`}</td></tr>`).join('')}
+ </tbody></table></div></div>
+ ${S.marcus.asked?'':`<div class="banner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div>Marcus hasn't asked for review yet. Try scenario <b>D</b> in the applicant view, or open scenario <b>E</b> to jump ahead.</div></div>`}`}
+
+function depositsSVG(){const v=[5200,6100,4800,6400,5900,5300,7100,5600,4900,6200,5800,6000,5500,6600,5100,5900,6300,5400,6800,5700,5000,6500,6200,5900];const W=520,H=150,mx=8000,bw=W/v.length;
+ return `<svg viewBox="0 0 ${W} ${H+18}" width="100%" role="img" aria-label="Monthly deposits for 24 months, between $4,800 and $7,100, averaging $5,900. No month without income."><line x1="0" x2="${W}" y1="${H-5900/mx*H}" y2="${H-5900/mx*H}" stroke="var(--accent)" stroke-dasharray="4 3"/>${v.map((x,i)=>`<rect x="${i*bw+2}" y="${H-x/mx*H}" width="${bw-4}" height="${x/mx*H}" rx="2" fill="var(--line-strong)"/>`).join('')}<text x="${W-4}" y="${H-5900/mx*H-5}" text-anchor="end" font-size="10" fill="var(--accent)">avg $5,900</text><text x="0" y="${H+14}" font-size="10" fill="var(--muted)">Dec 2024</text><text x="${W}" y="${H+14}" text-anchor="end" font-size="10" fill="var(--muted)">Nov 2026</text></svg>`}
+
+function stCase(){const v=S.review,m=S.marcus;
+ const file=`<div class="card"><div class="card-head"><h4>Case file · Marcus Bell</h4><span class="small muted mono">PTY-48213 · APP-20964</span></div>
+  <div class="kv"><span>Requested</span><span>$10,000 · 36 months</span><span>Purpose</span><span>Work van repair</span><span>Stated income</span><span>$5,900 / month</span><span>Monthly debt payments</span><span>$410</span><span>Credit accounts</span><span>2 · oldest 3 years</span><span>Collection</span><span>${m.disputes.coll?'$640 · disputed, excluded':'$640 · Brightline Wireless'}</span><span>Accommodation</span><span>VoiceOver; phone callback</span></div>
+  <div style="margin-top:16px"><span class="eyebrow">Bank deposits (shared read-only by applicant)</span>${m.linked?depositsSVG():'<p class="small muted" style="margin-top:6px">Not provided.</p>'}</div></div>`;
+ const call=!v.revealed?`<div class="card"><div class="card-head"><h4>Your call, before the model's</h4><span class="small muted">Blind first call</span></div>
+  <p class="small muted" style="margin-bottom:12px">Record what you would decide from the file alone. The model's output appears after, so it can't anchor you.</p>
+  <span class="lab" id="callLbl">Decision</span><div class="seg" role="group" aria-labelledby="callLbl">${['Approve','Counteroffer','Decline'].map(x=>`<button data-call="${x}" aria-pressed="${v.call===x}">${x}</button>`).join('')}</div>
+  <span class="lab" id="confLbl" style="margin-top:12px">How sure are you?</span><div class="seg" role="group" aria-labelledby="confLbl">${['Low','Medium','High'].map(x=>`<button data-conf="${x}" aria-pressed="${v.conf===x}">${x}</button>`).join('')}</div>
+  <button class="btn primary" style="width:100%;margin-top:16px" data-act="reveal" ${v.call&&v.conf?'':'disabled'}>Record my call and show the model</button></div>
+  <div class="blindmask">Model output hidden until you record your call</div>`
+ :`<div class="card"><div class="card-head"><h4>Model output</h4><span class="pill bad">Decline</span></div>
+  <p class="small muted">Model m-2026.10 · scored 16 Nov · your call: <b>${v.call}</b>, ${v.conf.toLowerCase()} confidence</p>
+  <div class="chk"><span class="ic bad">!</span><div><b>Unable to verify income</b><div class="small muted">Bank data was not an input to this model version.</div></div></div>
+  <div class="chk"><span class="ic warn">!</span><div><b>Limited credit experience</b><div class="small muted">2 accounts; the model widens uncertainty for thin files.</div></div></div>
+  <div class="chk"><span class="ic ${m.disputes.coll?'ok':'warn'}">${m.disputes.coll?'✓':'!'}</span><div><b>Collection action</b><div class="small muted">${m.disputes.coll?'Disputed by applicant; excluded from this review.':'Not disputed.'}</div></div></div></div>
+  ${v.done?`<div class="banner ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg><div><b>${v.final==='decline'?'Decline confirmed':'Offer issued: '+money(v.amount)}</b> by Priya Raman · reason "${v.reason||'Agrees with model'}" · new notice sent to Marcus · logged for 25 months.</div></div>`:
+  `<div class="card"><div class="card-head"><h4>Final decision</h4><span class="small muted">A reason is required when you differ from the model</span></div>
+  <div style="display:grid;gap:12px">
+   <div><label class="lab" for="finSel">Decision</label><select class="sel" id="finSel"><option value="approve" ${v.final==='approve'?'selected':''}>Approve (counteroffer if below the amount asked)</option><option value="decline" ${v.final==='decline'?'selected':''}>Decline, agree with model</option></select></div>
+   <div ${v.final==='decline'?'hidden':''}><label class="lab" for="finAmt">Amount</label><input class="inp" id="finAmt" value="${money(v.amount)}" inputmode="numeric"><span class="small muted" id="cofNote">${v.amount<10000?'Below the $10,000 requested, so this is a counteroffer. If Marcus does not accept it, he gets an updated notice.':''}</span></div>
+   <div ${v.final==='decline'?'hidden':''}><label class="lab" for="finReason">Override reason (required)</label><select class="sel" id="finReason"><option value="">Choose a reason…</option>${['Income verified from bank data','Disputed item excluded','Model input incomplete','Policy exception approved by manager'].map(x=>`<option ${v.reason===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <button class="btn primary" data-act="finalize" id="finBtn">Confirm decision</button><span class="small" id="finErr" role="alert" style="color:var(--bad)"></span>
+  </div></div>`}`;
+ return `<div class="topbar"><div><div class="crumb">Review queue › PTY-48213 · due Thu 3 Dec 2026</div><h3>Case review</h3></div><button class="btn ghost" data-staff="queue">Back to queue</button></div>
+ ${m.asked?'':`<div class="banner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div>Preview: Marcus hasn't asked for review yet. Scenario E fills in his request, dispute and bank data.</div></div>`}
+ <div class="grid g21">${file}<div style="display:grid;gap:14px;align-content:start">${call}</div></div>`}
+
+function stQuality(){const q=S.quality;
+ return `<div class="topbar"><div><div class="crumb">Consumer lending · November 2026 to date</div><h3>Notice quality</h3></div><button class="btn" data-toast="Evidence record exported: notices, estimates, reviews and versions for Nov 2026 (illustrative).">Export evidence</button></div>
+ <div class="grid g4">
+  <div class="card kpi"><span class="eyebrow">Notices sent</span><div class="v">1,214</div><div class="s">all within 30 days · median 1 day</div></div>
+  <div class="card kpi"><span class="eyebrow">Reason match</span><div class="v">100%</div><div class="s">5 held before sending and corrected</div></div>
+  <div class="card kpi"><span class="eyebrow">Human reviews</span><div class="v">41</div><div class="s">median 4.2 business days · 0 overdue</div></div>
+  <div class="card kpi"><span class="eyebrow">Plans saved</span><div class="v">46%</div><div class="s">of declined applicants who opened the page</div></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><div class="card-head"><h4>Estimates blocked by guardrails</h4><span class="small muted">37 this month</span></div>
+   <table class="t"><thead><tr><th>Check</th><th>Example</th><th class="r">Blocked</th></tr></thead><tbody>
+   <tr><td>Infeasible</td><td class="small">Pay down more than the balance owed</td><td class="r mono">21</td></tr>
+   <tr><td>Unsafe</td><td class="small">Open a new card to lower utilization</td><td class="r mono">9</td></tr>
+   <tr><td>Unreliable</td><td class="small">Thin file; routed to a person instead</td><td class="r mono">4</td></tr>
+   <tr><td>Possible proxy</td><td class="small">"Time at current address" (template T-14)</td><td class="r mono">3</td></tr></tbody></table></div>
+  <div class="card"><div class="card-head"><h4>Does the path lead to yes?</h4><span class="small muted">August 2026 declines, 90 days on</span></div>
+   ${[['Reapplied within 90 days','18%',18],['Approved when they reapplied','61%',61],['Declined again (letter-only baseline 41%)','22%',22]].map(x=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between" class="small"><span>${x[0]}</span><b class="mono">${x[1]}</b></div><div class="meter" style="margin-top:6px"><i style="width:${x[2]}%"></i></div></div>`).join('')}
+   <p class="small muted">Illustrative pilot figures.</p></div>
+ </div>
+ <div class="card"><div class="card-head"><h4>Estimate templates</h4><span class="small muted">Versioned · changes need a reason</span></div>
+  <div class="tscroll"><table class="t"><thead><tr><th>ID</th><th>Template</th><th>Version</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+  <tr><td class="mono">T-03</td><td>Pay down revolving balances</td><td class="mono">v4</td><td><span class="pill ok">Active</span></td><td></td></tr>
+  <tr><td class="mono">T-07</td><td>Lower amount or longer term</td><td class="mono">v2</td><td><span class="pill ok">Active</span></td><td></td></tr>
+  <tr><td class="mono">T-14</td><td>Time at current address</td><td class="mono">v1</td><td>${q.t14==='retired'?`<span class="pill">Retired · ${q.retireReason}</span>`:`<span class="pill warn">Active · 3 blocks</span>`}</td><td class="r">${q.t14==='active'?`<button class="btn sm" data-act="retireAsk">Retire…</button>`:''}</td></tr>
+  </tbody></table></div>
+  ${q.t14==='asking'?`<div style="display:grid;gap:10px;margin-top:14px;max-width:460px"><label class="lab" for="retSel">Why retire T-14?</label><select class="sel" id="retSel"><option value="">Choose a reason…</option><option>Likely proxy for protected traits</option><option>Not actionable for applicants</option><option>Replaced by newer template</option></select><div style="display:flex;gap:8px"><button class="btn primary" data-act="retire">Retire template</button><button class="btn ghost" data-act="retireCancel">Cancel</button></div><span class="small" id="retErr" role="alert" style="color:var(--bad)"></span></div>`:''}
+ </div>`}
+
+const ST={queue:stQueue,case:stCase,quality:stQuality};
+function renderStaff(focus){$('#work').innerHTML=ST[S.staff]();$$('.rail .nav').forEach(b=>b.toggleAttribute('aria-current',false));$(`.rail .nav[data-staff="${S.staff}"]`).setAttribute('aria-current','page');
+ const g=S.staff==='quality';$('#staffAv').textContent=g?'GL':'PR';$('#staffName').textContent=g?'Grace Liu':'Priya Raman';$('#staffRole').textContent=g?'Fair lending and compliance':'Underwriter';
+ $('#qCount').textContent=QUEUE().length;if(focus){const h=$('#work h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+
+function render(focus){
+ $('#applicantView').hidden=S.view!=='applicant';$('#staffView').hidden=S.view!=='staff';$('#whoGrp').hidden=S.view!=='applicant';
+ $$('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+ $$('#whoSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===S.who));
+ S.view==='applicant'?renderApplicant(focus):renderStaff(focus);
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+const go=(scr,focus=true)=>{S.screen=scr;render(focus)};
+const parseMoney=s=>{const n=parseInt(String(s).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
+ if(d.scen){scenario(d.scen);return}
+ if(t.id==='resetAll'){S=init();render();toast('Prototype reset.');return}
+ if(d.view){S.view=d.view;render();return}
+ if(d.who){S.who=d.who;S.screen='decision';render();return}
+ if(d.go){S.screen=d.go;render(d.focus||true);return}
+ if(d.staff){S.view='staff';S.staff=d.staff;render(true);return}
+ if(d.toast){toast(d.toast);return}
+ if(d.reason){S[S.who].reasonOpen=+d.reason;go('reasons');return}
+ if(d.reasonTab){S[S.who].reasonOpen=+d.reasonTab;render();const b=$(`[data-reason-tab="${d.reasonTab}"]`);b&&b.focus();return}
+ if(d.step){const r=S.rosa;if(d.step==='P'){r.P=Math.max(0,Math.min(R.bal,r.P+ +d.d));$('#inP').value=money(r.P)}else{r.L=Math.max(5000,Math.min(12000,r.L+ +d.d));$('#inL').value=money(r.L)}updatePlanner();return}
+ if(d.term){S.rosa.n=+d.term;$$('[data-term]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.term===d.term));updatePlanner();return}
+ if(d.rem){S.rosa.reminder=d.rem;$$('[data-rem]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rem===d.rem));toast(d.rem==='off'?'No reminder set.':`We'll remind you ${d.rem==='text'?'by text':'by email'} on 4 Jan 2027.`);return}
+ if(d.dispute){const st=S[S.who];const ref='D-'+(77100+Object.keys(st.disputes).length+ (d.dispute==='coll'?2:5));st.disputes[d.dispute]=ref;render(false);toast(`Dispute started, ref ${ref}. We've paused your file and sent it to Crestline.`);const r=$('#row-'+d.dispute);r&&r.querySelector('.pill')&&r.scrollIntoView({block:'center'});return}
+ if(d.call){S.review.call=d.call;render(false);$(`[data-call="${d.call}"]`).focus();return}
+ if(d.conf){S.review.conf=d.conf;render(false);$(`[data-conf="${d.conf}"]`).focus();return}
+ const act=d.act;if(!act)return;
+ if(act==='resetPlan'){Object.assign(S.rosa,{P:0,L:12000,n:48});render(false);$('#inP').focus();return}
+ if(act==='savePlan'){S.rosa.saved=true;go('plan');toast('Plan saved. You can change it any time.');return}
+ if(act==='precheck'){S.rosa.precheck=true;render(false);return}
+ if(act==='link'){S.marcus.linked=true;render(false);toast('Bank account linked read-only. 24 months of deposits shared.');$('#incomeCard').scrollIntoView({block:'center'});return}
+ if(act==='unlink'){S.marcus.linked=false;render(false);toast('Sharing turned off. We no longer see your bank data.');return}
+ if(act==='reveal'){S.review.revealed=true;render(false);return}
+ if(act==='finalize'){const v=S.review;v.final=$('#finSel').value;if(v.final!=='decline'){v.amount=parseMoney($('#finAmt').value);v.reason=$('#finReason').value;if(!v.reason){$('#finErr').textContent='Choose an override reason. You are approving where the model declined.';$('#finReason').focus();return}if(v.amount<1000||v.amount>10000){$('#finErr').textContent='Enter an amount between $1,000 and $10,000.';$('#finAmt').focus();return}}else v.reason='';v.done=true;S.marcus.decided=true;render(false);toast(v.final==='decline'?'Decline confirmed and logged.':'Offer issued to Marcus. Switch to his phone to see it.');return}
+ if(act==='retireAsk'){S.quality.t14='asking';render(false);$('#retSel').focus();return}
+ if(act==='retireCancel'){S.quality.t14='active';render(false);return}
+ if(act==='retire'){const r=$('#retSel').value;if(!r){$('#retErr').textContent='Choose a reason. Template changes are versioned with their reason.';$('#retSel').focus();return}S.quality.t14='retired';S.quality.retireReason=r;render(false);toast('T-14 retired. Change logged as template set v12.');return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='inP'){S.rosa.P=Math.max(0,Math.min(R.bal,parseMoney(t.value)));t.value=money(S.rosa.P);updatePlanner()}
+ if(t.id==='inL'){S.rosa.L=Math.max(5000,Math.min(12000,parseMoney(t.value)));t.value=money(S.rosa.L);updatePlanner()}
+ if(t.id==='upl'&&t.files.length){S.marcus.uploaded=true;render(false);toast(`${t.files.length} document${t.files.length>1?'s':''} uploaded.`)}
+ if(t.id==='finSel'){S.review.final=t.value;render(false);$('#finSel').focus()}
+ if(t.id==='finAmt'){S.review.amount=parseMoney(t.value);t.value=money(S.review.amount);$('#cofNote').textContent=S.review.amount<10000?'Below the $10,000 requested, so this is a counteroffer. If Marcus does not accept it, he gets an updated notice.':''}
+ if(t.id==='finReason'){S.review.reason=t.value}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='inP'||e.target.id==='inL')){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}))}});
+document.addEventListener('submit',e=>{if(e.target.id!=='askForm')return;e.preventDefault();const st=S[S.who];st.contact=(e.target.querySelector('input[name=contact]:checked')||{}).value||'email';st.asked=true;render(true);toast('Request sent. A person will review your application.')});
+
+function scenario(k){
+ S=init();
+ if(k==='A'){S.who='rosa';S.screen='decision'}
+ if(k==='B'){S.who='rosa';S.screen='options'}
+ if(k==='C'){S.who='marcus';S.screen='data'}
+ if(k==='D'){S.who='marcus';S.screen='ask';S.marcus.disputes={coll:'D-77102'};S.marcus.linked=true}
+ if(k==='E'){S.view='staff';S.staff='case';S.marcus.disputes={coll:'D-77102'};S.marcus.linked=true;S.marcus.asked=true;S.marcus.contact='phone'}
+ if(k==='F'){S.view='staff';S.staff='quality'}
+ render(true);
+ const msg={A:'Scenario A: Rosa opens her decision on her phone.',B:'Scenario B: try borrowing less first, then pay cards down.',C:'Scenario C: find the collection account that isn\'t Marcus\'s.',D:'Scenario D: Marcus\'s request is pre-filled. Send it.',E:'Scenario E: record your own call before the model is shown.',F:'Scenario F: retire the template that acts as a proxy.'}[k];toast(msg);
+ (window.innerWidth<900?document.getElementById(S.view==='applicant'?'applicantView':'staffView'):document.getElementById('prototype')).scrollIntoView({block:'start'});
+}
+render();
+})();
+</script>

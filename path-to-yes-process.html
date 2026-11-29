@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Path-to-Yes design process: rules, personas, scenarios, use cases, journey, storyboards, wireframes, touchpoints and accessibility checklist. Concept project by Cecile Roca.">
+<title>Path-to-Yes design process · Cecile Roca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f7fb; --surface:#ffffff; --sunk:#eef2f8; --line:#dce3ee; --line-strong:#c9d2df;
+  --ink:#0f1b2d; --muted:#4a5a70; --accent:#1d4ed8; --accent-soft:#e7eefd;
+  --action:#0a2540; --on-action:#ffffff; --action-hover:#163a63;
+  --thread:#e3b341; --rail:#0a2540; --rail-ink:#b9c6db; --rail-line:#1e3a5f;
+  --rail-hover:#143462; --rail-active:#1a3f73; --rail-chip:#24497f; --rail-dim:#8094b4;
+  --ok:#1f7a4d; --ok-soft:#e3f2ea; --warn:#934a0c; --warn-soft:#fbefe1; --bad:#b0302d; --bad-soft:#fbe7e5;
+  --band:rgba(29,78,216,.09);
+  --shadow-1:0 1px 2px rgba(19,32,58,.05);
+  --shadow-lift:0 12px 32px -12px rgba(19,49,92,.22),0 2px 6px rgba(19,32,58,.06);
+  --f-display:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:Geist,"Segoe UI",system-ui,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-sm:6px; --r-md:10px; --r-lg:16px; --r-xl:22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a1424; --surface:#101e33; --sunk:#0d1a2c; --line:#1f3150; --line-strong:#2c4166;
+  --ink:#e8eef8; --muted:#9fb0c9; --accent:#8db8ff; --accent-soft:#16294a;
+  --action:#d6e4fa; --on-action:#0b2545; --action-hover:#ffffff;
+  --rail:#071a33; --rail-line:#163056; --rail-hover:#10284d; --rail-active:#163463; --rail-chip:#1f4176;
+  --ok:#7dd3a0; --ok-soft:#13261b; --warn:#f0a868; --warn-soft:#2b2015; --bad:#f28b85; --bad-soft:#2d1716;
+  --band:rgba(141,184,255,.13);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-lift:0 16px 40px -12px rgba(0,0,0,.6);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1424; --surface:#101e33; --sunk:#0d1a2c; --line:#1f3150; --line-strong:#2c4166;
+  --ink:#e8eef8; --muted:#9fb0c9; --accent:#8db8ff; --accent-soft:#16294a;
+  --action:#d6e4fa; --on-action:#0b2545; --action-hover:#ffffff;
+  --rail:#071a33; --rail-line:#163056; --rail-hover:#10284d; --rail-active:#163463; --rail-chip:#1f4176;
+  --ok:#7dd3a0; --ok-soft:#13261b; --warn:#f0a868; --warn-soft:#2b2015; --bad:#f28b85; --bad-soft:#2d1716;
+  --band:rgba(141,184,255,.13);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-lift:0 16px 40px -12px rgba(0,0,0,.6);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:650;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:20px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:760px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.hero{background:var(--rail);color:#f4f7fb}
+.hero .wrap{padding-block:48px 40px;display:grid;gap:18px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.035em;max-width:20ch}
+.hero h1 span{color:var(--thread)}
+.hero p{color:#b8c4d6;font-size:16.5px;max-width:64ch}
+.hero .eyebrow{color:var(--thread)}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.hero .links a{color:#f4f7fb;border:1px solid #1e3a5f;border-radius:999px;padding:6px 12px;text-decoration:none;font-size:13.5px}
+.hero .links a:hover{border-color:var(--thread)}
+
+.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.secnav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.secnav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 10px;border-radius:var(--r-md)}
+.secnav a:hover{background:var(--sunk);color:var(--ink)}
+
+section{padding-block:56px 8px;scroll-margin-top:60px}
+.head{display:grid;gap:10px;max-width:760px;margin-bottom:24px}
+.head h2{font-size:31px;line-height:34px;letter-spacing:-.028em}
+.head p{color:var(--muted);font-size:15.5px}
+h3.sub{font-size:20px;letter-spacing:-.02em;margin:28px 0 12px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow-1);min-width:0}
+.card h4{font-size:17px;letter-spacing:-.015em}
+
+/* storyboards */
+.story{margin-bottom:28px}
+.story-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:12px}
+.story-head h3{font-size:20px;letter-spacing:-.02em}
+.story-head .who{font-size:13px;color:var(--muted)}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.panels{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-md);overflow:hidden;display:flex;flex-direction:column}
+.panel svg{display:block;width:100%;height:auto;background:var(--sunk);border-bottom:1.5px solid var(--ink)}
+.panel .cap{padding:10px 12px;font-size:13px;line-height:19px;display:grid;gap:4px}
+.panel .cap b{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:500}
+.panel .emo{font-size:12px;color:var(--muted)}
+
+/* wireframes */
+.wf-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-bottom:28px;align-items:start}
+@media (max-width:900px){.wf-row{grid-template-columns:1fr}}
+.wf{border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--surface);display:grid;grid-template-columns:110px minmax(0,1fr);min-height:380px;overflow:hidden;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+@media (max-width:520px){.wf{grid-template-columns:44px minmax(0,1fr)}}
+.wf-rail{background:var(--sunk);border-right:1.5px solid var(--ink);padding:10px 8px;display:grid;gap:6px;align-content:start}
+.wf-rail i{display:block;height:10px;border-radius:3px;background:var(--line-strong)}
+.wf-rail i.on{background:var(--ink)}
+.wf-main{padding:12px;display:grid;gap:8px;align-content:start;min-width:0}
+.b{border:1.5px dashed var(--line-strong);border-radius:6px;padding:6px 8px;position:relative;min-height:28px;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.b.solid{border-style:solid;border-color:var(--ink)}
+.b.fill{background:var(--sunk)}
+.b.dark{background:var(--ink);color:var(--surface);border-color:var(--ink);justify-content:center}
+.b.tall{min-height:110px;align-items:flex-start}
+.b.mid{min-height:64px;align-items:flex-start}
+.g{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.n{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:10.5px;display:grid;place-items:center;font-family:var(--f-mono);z-index:1}
+.x{flex:1;height:6px;border-radius:3px;background:var(--line-strong);min-width:12px}
+.x.s{flex:0 0 40%}
+.notes{display:grid;gap:10px;counter-reset:n}
+.notes li{list-style:none;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:20px}
+.notes li::before{counter-increment:n;content:counter(n);width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:10.5px;display:grid;place-items:center;font-family:var(--f-mono);margin-top:1px}
+.notes{margin:0;padding:0}
+.notes b{font-weight:600}
+.wf-title{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.wf-title h3{font-size:20px;letter-spacing:-.02em}
+
+/* touchpoints */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;min-width:940px;font-size:13px;line-height:19px}
+.tbl th,.tbl td{padding:11px 13px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;text-align:left}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--sunk)}
+.tbl td:first-child{background:var(--sunk);font-weight:600;width:150px}
+.tbl td small{display:block;color:var(--muted);font-weight:400}
+.chip{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.n2{background:var(--sunk);color:var(--muted)}
+.lane-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:10px}
+
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.feat .card{display:grid;gap:8px;align-content:start}
+.feat .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap}
+.pill.mvp{background:var(--accent-soft);color:var(--accent)}
+.pill.next{background:var(--warn-soft);color:var(--warn)}
+.pill.later{background:var(--sunk);color:var(--muted)}
+.feat p{font-size:13.5px;color:var(--muted);line-height:20px}
+.feat .where{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+
+.a11y{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+@media (max-width:420px){.a11y{grid-template-columns:1fr}}
+.a11y .card{display:grid;gap:8px;align-content:start}
+.a11y .crit{font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.a11y ul{margin:0;padding-left:18px;font-size:13.5px;line-height:20px;display:grid;gap:4px}
+.status{font-size:12px;font-weight:600}
+.status.done{color:var(--ok)}.status.todo{color:var(--warn)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.sw{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.sw div:first-child{height:44px;display:grid;place-items:center;font-weight:600;font-size:13px}
+.sw div:last-child{padding:8px 10px;font-size:12px;line-height:17px}
+footer{padding-block:48px 56px;color:var(--muted);font-size:13px}
+/* ---------- Path-to-Yes additions ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card h3.c{font-size:17px;letter-spacing:-.015em}
+
+.persona{display:grid;gap:14px}
+.persona .ph{display:flex;gap:14px;align-items:center}
+.persona .big{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:650;font-size:18px;background:var(--sunk);color:var(--ink);border:1px solid var(--line);flex:none}
+.persona dl{display:grid;gap:10px;margin:0}
+.persona dt{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.persona dd{margin:2px 0 0;font-size:13.5px;line-height:20px}
+.persona ul{margin:2px 0 0;padding-left:18px;font-size:13.5px;line-height:20px}
+.quote{font-family:var(--f-display);font-size:16px;line-height:22px;letter-spacing:-.01em;border-left:2px solid var(--line-strong);padding-left:12px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.pgrid{grid-template-columns:1fr}}
+.scen{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.scen .card{display:grid;gap:10px;align-content:start}
+.scen ol{margin:0;padding-left:18px;font-size:13.5px;line-height:20px;display:grid;gap:4px}
+.scen .outcome{font-size:13px;padding:8px 10px;border-radius:var(--r-sm);background:var(--ok-soft)}
+.scen .meta{font-size:12.5px;color:var(--muted)}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.principles .card p{color:var(--muted);font-size:13.5px;margin-top:6px}
+.principles .tag{font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.tbl td.uc{background:var(--sunk);font-family:var(--f-mono);font-size:11.5px;width:70px;font-weight:500}
+.tbl td.nm{font-weight:600;width:180px;background:var(--surface)}
+.tbl ul{margin:0;padding-left:16px}
+.wf.mob{grid-template-columns:1fr;max-width:340px;min-height:0;border-radius:24px;margin-inline:auto}
+.wf.mob .wf-main{padding:14px 12px 28px}
+.b>span:not(.n){min-width:0}
+.wf-sb{display:flex;justify-content:space-between;font-size:9.5px;padding:0 4px}
+.wf-row.m{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+@media (max-width:900px){.wf-row.m{grid-template-columns:1fr}}
+.callout{background:var(--accent-soft);border-radius:var(--r-md);padding:14px 16px;font-size:13.5px;line-height:20px;max-width:900px}
+.callout b{font-weight:600}
+.legal td:nth-child(2){font-family:var(--f-mono);font-size:11.5px;color:var(--muted);width:190px}
+.tbl.legal td:first-child{width:260px}
+.mood{display:inline-block;font-family:var(--f-mono);font-size:11px;border-radius:999px;padding:1px 8px}
+.mood.lo{background:var(--bad-soft);color:var(--bad)}.mood.mid{background:var(--warn-soft);color:var(--warn)}.mood.hi{background:var(--ok-soft);color:var(--ok)}
+</style>
+<script>document.documentElement.lang="en"</script>
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Path-to-Yes · design process</span>
+  <h1>Turning a credit decline into a <span>path to yes</span></h1>
+  <p>The design work behind Path-to-Yes, the second product prototype in The Future of Finance after Keel. It replaces the adverse action letter with a page that gives the specific reasons, shows what would change the answer, sets a date to reapply and puts a person one tap away. Same banking design system as Keel, built to WCAG 2.2 AA.</p>
+  <div class="links"><a href="/path-to-yes-prototype">Open the interactive prototype →</a><a href="#personas">Personas</a><a href="#wireframes">Wireframes</a><a href="#accessibility">Accessibility</a></div>
+</div></header>
+
+<nav class="secnav" aria-label="Sections"><div class="wrap">
+  <a href="#brief">Brief</a><a href="#rules">The rules</a><a href="#principles">Principles</a><a href="#personas">Personas</a><a href="#scenarios">Scenarios</a><a href="#usecases">Use cases</a><a href="#journey">Journey</a><a href="#storyboards">Storyboards</a><a href="#wireframes">Wireframes</a><a href="#touchpoints">Touchpoints</a><a href="#accessibility">Accessibility</a>
+</div></nav>
+<main>
+<section class="wrap" id="brief">
+  <div class="head">
+    <span class="eyebrow">01 · Brief</span>
+    <h2>A decline letter tells people no. It rarely tells them how to get to yes.</h2>
+    <p>Today a declined applicant gets a letter with up to four short reason codes such as "excessive obligations in relation to income", a credit score, a bureau address and a list of rights. It is legally complete and practically useless: it does not say how far off the applicant was, what to change, or when trying again makes sense.</p>
+  </div>
+  <div class="pgrid">
+    <div class="card"><h3 class="c">The problem</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">
+      <li>Reason codes describe the model, not the person's next step.</li>
+      <li>People reapply too soon, collect hard inquiries and get declined again.</li>
+      <li>Errors in bureau data go unnoticed because the letter does not show the data used.</li>
+      <li>Asking for a person means a phone tree, and the request is rarely logged as a review.</li>
+      <li>From December 2027 the EU treats credit scoring as high-risk AI, with duties to explain and to let people reach a human.</li>
+    </ul></div>
+    <div class="card"><h3 class="c">The bet</h3><p class="small muted" style="margin-top:8px">If the notice becomes a page that answers four questions, more declined applicants will come back ready and fewer will be declined twice. The four questions:</p>
+      <ol class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px"><li><b>Why?</b> The specific principal reasons, in plain words.</li><li><b>What would change it?</b> The smallest realistic change, as an estimate.</li><li><b>When?</b> A date to reapply, with an opt-in reminder.</li><li><b>Who can I talk to?</b> A logged route to human review and to correct data.</li></ol>
+      <p class="small muted" style="margin-top:10px">Lender in the prototype: <b>Tidewell Bank</b> (fictional). Success measures: reapply-ready rate, second-decline rate, review turnaround, notice accuracy.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="rules">
+  <div class="head">
+    <span class="eyebrow">02 · What the rules require</span>
+    <h2>Every screen answers to a specific duty</h2>
+    <p>Path-to-Yes is designed from the legal minimum up, so the friendlier page never drops a required element. The page carries the formal notice; it does not replace it. Checked against the research review of 16 Nov 2026; confirm citations with counsel before a pilot.</p>
+  </div>
+  <div class="tbl legal"><table>
+    <thead><tr><th>Duty</th><th>Source</th><th>Design response</th></tr></thead>
+    <tbody>
+      <tr><td>Notify within 30 days of a completed application</td><td>ECOA, Reg B §1002.9(a)(1)</td><td>Decision page sent next business day; staff view shows each notice's deadline.</td></tr>
+      <tr><td>Give the specific principal reasons (more than four is unlikely to help)</td><td>Reg B §1002.9(a)(2), (b)(2) and commentary</td><td>Reasons come first, in plain language, never more than four. The CFPB withdrew its AI circular in May 2025, but this duty stands.</td></tr>
+      <tr><td>ECOA anti-discrimination notice and the regulator's name</td><td>Reg B §1002.9(b)(1)</td><td>"Your rights" panel on every screen and in the PDF.</td></tr>
+      <tr><td>Credit score, its range and key factors; bureau contact; free report within 60 days; right to dispute</td><td>FCRA §615(a), §609(f)</td><td>"Your data" screen shows the score disclosure separately from the reasons, plus dispute buttons.</td></tr>
+      <tr><td>Notice in writing; electronic delivery needs consent</td><td>Reg B §1002.4(d), E-SIGN Act</td><td>Page is delivered after e-consent at application; printable PDF and mailed copy on request.</td></tr>
+      <tr><td>Keep records for 25 months</td><td>Reg B §1002.12(b)</td><td>Each notice, estimate and review is stored as an evidence record.</td></tr>
+      <tr><td>High-risk AI: human oversight, logging, right to an explanation of the AI's role</td><td>EU AI Act Annex III 5(b), Art. 12, 14, 86 (from 2 Dec 2027)</td><td>"Ask a person" route, logged explanations, plain statement of how the model was used.</td></tr>
+      <tr><td>Right to human intervention and to contest an automated decision</td><td>GDPR Art. 22(3)</td><td>Human review request with reference number and decision date.</td></tr>
+      <tr><td>Explain adverse decisions within 30 days; correct data; request human review</td><td>Colorado SB 26-189 (effective 1 Jan 2027, enforcement paused)</td><td>Covered by "Your data" and "Ask a person".</td></tr>
+      <tr><td>Accessible digital banking</td><td>ADA Title III (courts look to WCAG); European Accessibility Act (since 28 Jun 2025)</td><td>Target WCAG 2.2 AA, above the 2.1 AA baseline courts and EN 301 549 use.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub">Guardrails for "what would change the answer"</h3>
+  <div class="callout">A counterfactual estimate is only shown when code confirms it is: <b>actionable</b> (no age, address, marital status or other protected trait or proxy), <b>feasible</b> (within limits the person could reach, such as paying down at most the balance they owe), <b>consistent</b> (computed by the same model and policy version that made the decision, and pointing at the stated reasons), <b>safe</b> (never suggests new borrowing to fix a ratio), and <b>labelled</b> as an estimate, not a promise. The model explains; code checks; people decide. This is the same rule Keel uses for treasury.</div>
+</section>
+
+<section class="wrap" id="principles">
+  <div class="head">
+    <span class="eyebrow">03 · Design principles</span>
+    <h2>Six rules that shaped every screen</h2>
+    <p>Taken from the research review's explainability patterns and from standard UX heuristics, adapted for someone who has just been told no.</p>
+  </div>
+  <div class="principles">
+    <div class="card"><span class="tag">Hierarchy</span><h3 class="c">Answer first, then the way forward</h3><p>One sentence with the decision, then the single most useful action, then details. Nobody should scroll to learn the outcome.</p></div>
+    <div class="card"><span class="tag">Actionable over exhaustive</span><h3 class="c">Reasons a person can act on</h3><p>At most four reasons, ordered by weight, each with "what this means" and "what you can do". No raw model scores for consumers.</p></div>
+    <div class="card"><span class="tag">Honest uncertainty</span><h3 class="c">Estimates look like estimates</h3><p>Results say "likely" or "close", show the threshold, and state what could change them. A confident number that turns out wrong destroys trust.</p></div>
+    <div class="card"><span class="tag">Consistent help · WCAG 3.2.6</span><h3 class="c">A person is always one tap away</h3><p>"Ask a person" sits in the same place on every screen and is never hidden behind the planner.</p></div>
+    <div class="card"><span class="tag">Redundant entry · WCAG 3.3.7</span><h3 class="c">Never ask twice</h3><p>Review requests and disputes arrive pre-filled from the application. People only add what is new.</p></div>
+    <div class="card"><span class="tag">Tone</span><h3 class="c">Dignity in every word</h3><p>"We can't approve this loan today", not "Application denied". No blame, no jargon, a reading level around grade 7.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="personas">
+  <div class="head">
+    <span class="eyebrow">04 · Personas</span>
+    <h2>Two applicants, two people at the bank</h2>
+    <p>Proto-personas built from the research review, Reg B notice practice and accessibility needs. They are hypotheses to test in discovery interviews, as with Keel.</p>
+  </div>
+  <div class="pgrid" id="personaList"></div>
+</section>
+
+<section class="wrap" id="scenarios">
+  <div class="head">
+    <span class="eyebrow">05 · Scenarios</span>
+    <h2>Six moments the design has to get right</h2>
+    <p>Each scenario becomes a storyboard below and a guided path in the prototype.</p>
+  </div>
+  <div class="scen" id="scenList"></div>
+</section>
+
+<section class="wrap" id="usecases">
+  <div class="head">
+    <span class="eyebrow">06 · Use cases</span>
+    <h2>Thirteen use cases, each tied to a screen and a rule</h2>
+    <p>The functional scope of the first prototype. The guardrail column says what code enforces, whatever the model says.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Use case</th><th>Actor</th><th>Main path</th><th>Guardrail or rule</th><th>Screen</th></tr></thead>
+    <tbody id="ucList"></tbody>
+  </table></div>
+</section>
+
+<section class="wrap" id="journey">
+  <div class="head">
+    <span class="eyebrow">07 · Journey map</span>
+    <h2>Rosa's decline, today and with Path-to-Yes</h2>
+    <p>Six stages from applying to reapplying. The feeling row is the hypothesis the prototype tests.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="sr">Row</span></th><th>Applies</th><th>Gets the decision</th><th>Tries to understand</th><th>Decides what to do</th><th>Acts</th><th>Reapplies</th></tr></thead>
+    <tbody>
+      <tr><td>Today</td><td>Online form, $12,000 for a roof repair</td><td>Letter or email PDF a week later</td><td>Reads "excessive obligations", searches online</td><td>Guesses; maybe applies elsewhere the same week</td><td>Pays something down, not sure how much</td><td>Too soon: another hard inquiry, another decline</td></tr>
+      <tr><td>With Path-to-Yes</td><td>Same form, plus e-consent and a choice of channel</td><td>Next day, a secure page on her phone</td><td>Two plain reasons, her numbers next to what the bank looks for</td><td>Planner shows "pay cards down about $1,800"</td><td>Saves the plan; gets a reminder when the statement posts</td><td>Soft check on 4 Jan 2027, then applies when it says likely</td></tr>
+      <tr><td>Feeling</td><td><span class="mood mid">hopeful</span></td><td><span class="mood lo">deflated</span> → <span class="mood mid">oriented</span></td><td><span class="mood mid">clear</span></td><td><span class="mood hi">in control</span></td><td><span class="mood hi">motivated</span></td><td><span class="mood hi">confident</span></td></tr>
+      <tr><td>Opportunity</td><td>Ask for the channel up front</td><td>Lead with one sentence, not a form letter</td><td>Layered explanations</td><td>Actionable counterfactual with guardrails</td><td>Reminders tied to real data events</td><td>Soft pre-check before a hard inquiry</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="wrap" id="storyboards">
+  <div class="head">
+    <span class="eyebrow">08 · Storyboards</span>
+    <h2>Six moments, four frames each</h2>
+    <p>Each storyboard follows one persona through one scenario: the trigger, the system or design response, and the outcome. The note under each frame is the feeling the design is trying to change.</p>
+  </div>
+  <div id="boards"></div>
+</section>
+
+<section class="wrap" id="wireframes">
+  <div class="head">
+    <span class="eyebrow">09 · Wireframes</span>
+    <h2>Low-fidelity structure of the eight screens</h2>
+    <p>Six applicant screens are designed mobile-first, because most people read a decision on their phone. Two staff screens reuse Keel's navigation rail. Numbered callouts match the notes beside each frame.</p>
+  </div>
+  <div id="wires"></div>
+</section>
+
+<section class="wrap" id="touchpoints">
+  <div class="head">
+    <span class="eyebrow">10 · Key touchpoints</span>
+    <h2>Where Path-to-Yes meets each person</h2>
+    <p>A service blueprint from application to audit. Chips name the channel; blue is where the person acts.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="sr">Row</span></th><th>Apply · day 0</th><th>Decision · day 1</th><th>Understand and plan</th><th>Review · up to 10 business days</th><th>Reapply · about day 48</th><th>Records · 25 months</th></tr></thead>
+    <tbody>
+      <tr><td>Rosa<small>Applicant</small></td><td><span class="chip">Mobile web</span>Applies, gives e-consent, picks text alerts</td><td><span class="chip n2">Text</span>"Your decision is ready" (no details in the text)</td><td><span class="chip">Mobile web</span>Reasons, planner, saves plan</td><td>—</td><td><span class="chip n2">Text</span>Reminder; <span class="chip">Mobile web</span>soft pre-check</td><td><span class="chip n2">PDF</span>Notice in her documents</td></tr>
+      <tr><td>Marcus<small>Applicant</small></td><td><span class="chip">Desktop</span>Applies with VoiceOver at 200% zoom</td><td><span class="chip n2">Email</span>Decision ready</td><td><span class="chip">Desktop</span>Checks data, disputes an item, adds income proof</td><td><span class="chip">Desktop</span>Requests review; <span class="chip n2">Phone</span>callback</td><td>—</td><td><span class="chip n2">Tagged PDF</span>Accessible notice</td></tr>
+      <tr><td>Priya<small>Underwriter</small></td><td>—</td><td>—</td><td>—</td><td><span class="chip">Desktop</span>Review queue, blind first call, decision</td><td>—</td><td>—</td></tr>
+      <tr><td>Grace<small>Compliance</small></td><td>—</td><td><span class="chip n2">Alert</span>Notice deadline at risk</td><td><span class="chip">Desktop</span>Notice Quality monitor</td><td><span class="chip n2">Desktop</span>Review SLA</td><td><span class="chip n2">Report</span>Path outcomes</td><td><span class="chip">Desktop</span>Evidence export</td></tr>
+      <tr><td>Decision model<small>Behind the line</small></td><td>Scores application</td><td>Ranks reasons</td><td>Runs estimates on request</td><td>Re-scores with corrected data</td><td>Soft pre-check</td><td>—</td></tr>
+      <tr><td>Guardrail code<small>Behind the line</small></td><td>Policy checks</td><td>Checks reasons match drivers; max four</td><td>Blocks protected or infeasible estimates</td><td>Routes to a person; tracks deadline</td><td>Checks reapply date</td><td>Versions model, policy and templates</td></tr>
+      <tr><td>Systems<small>Bureau, LOS, records</small></td><td>Hard inquiry</td><td>Notice issued and stored</td><td>—</td><td>Dispute sent to bureau</td><td>Soft inquiry only</td><td>Retention and replay</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="wrap" id="accessibility">
+  <div class="head">
+    <span class="eyebrow">11 · Accessibility (ADA and WCAG 2.2 AA)</span>
+    <h2>A decline is stressful. The page cannot add barriers.</h2>
+    <p>ADA Title III has no technical web standard, but courts and settlements point to WCAG, and the European Accessibility Act has covered consumer banking since June 2025. Path-to-Yes targets WCAG 2.2 AA. These are the criteria that matter most for this product and how the prototype meets them.</p>
+  </div>
+  <div class="a11y" id="a11yList"></div>
+  <h3 class="sub">Contrast checks for the banking palette</h3>
+  <div class="swatches" id="swatches"></div>
+</section>
+</main>
+
+<footer class="wrap"><p>Path-to-Yes is a concept by Cecile for The Future of Finance project, following Keel. Tidewell Bank, Crestline Credit Bureau and every person here are fictional. Regulatory references reflect the research review of 16 Nov 2026 and are not legal advice.</p></footer>
+
+<script>
+(function(){
+const $=s=>document.getElementById(s);
+/* ---------- personas ---------- */
+const P=[
+ {i:'RD',n:'Rosa Delgado',r:'Applicant · primary user · 34',q:'"Just tell me what to fix and when I can try again."',ctx:'Dental hygienist. Applied for $12,000 over 48 months to repair her roof. Reads everything on her phone, usually on a lunch break.',g:['Understand the decision in plain words','Know the one thing to do first','Avoid hurting her credit score again'],f:['Letters full of codes like "excessive obligations"','Fear that checking again lowers her score','Feeling judged by a machine'],gives:'A one-sentence decision, plain reasons with her own numbers, the planner and a reapply date with a reminder.'},
+ {i:'MB',n:'Marcus Bell',r:'Applicant · accessibility lead user · 58',q:'"I\'ve paid cash my whole life. I want a person to look at my file."',ctx:'Self-employed electrician with a thin credit file. Low vision: uses VoiceOver and 200% zoom on a laptop. One collection account on his report is not his.',g:['Show his real income','Get the wrong account removed','Talk to a human, not a phone tree'],f:['PDFs a screen reader cannot read','Timeouts and puzzles at sign-in','Re-typing the same details for every request'],gives:'"Your data" with disputes, income proof by upload or bank link, and a pre-filled human review request.'},
+ {i:'PR',n:'Priya Raman',r:'Underwriter · human review desk · 39',q:'"Let me see the file before I see what the model thinks."',ctx:'Handles second looks and review requests for consumer loans, about 30 a day, each with a deadline.',g:['Clear the queue within the deadline','Make calls she can defend','Catch the model when it is wrong'],f:['Rubber-stamping the model','Reasons that do not match the file','No record of why an override happened'],gives:'A queue sorted by deadline, a blind first call before the model is shown, and override reason codes.'},
+ {i:'GL',n:'Grace Liu',r:'Fair lending and compliance officer · 46',q:'"Every reason we print must be true, specific and something the customer can act on."',ctx:'Owns adverse action notices, fair lending testing and exam evidence for the consumer book.',g:['Accurate reasons, every time','Estimates that are feasible and fair','Proof for examiners on request'],f:['Generic reason codes','Explanations bolted on after the model','No view of what customers do next'],gives:'The Notice Quality monitor: reason consistency, guardrail blocks, deadlines, path outcomes and evidence export.'}
+];
+$('personaList').innerHTML=P.map(p=>`<article class="card persona"><div class="ph"><span class="big" aria-hidden="true">${p.i}</span><div><h3 class="c">${p.n}</h3><span class="small muted">${p.r}</span></div></div><p class="quote">${p.q}</p><dl><div><dt>Context</dt><dd>${p.ctx}</dd></div><div><dt>Goals</dt><dd><ul>${p.g.map(x=>`<li>${x}</li>`).join('')}</ul></dd></div><div><dt>Frustrations</dt><dd><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></dd></div><div><dt>Path-to-Yes gives them</dt><dd>${p.gives}</dd></div></dl></article>`).join('');
+
+/* ---------- scenarios ---------- */
+const SC=[
+ {t:'A · Rosa reads her decision',m:'Rosa · phone · Tue 17 Nov 2026, 12:40',s:['A text says her decision is ready, with no details in the message.','She opens the secure page and reads one sentence: the bank can\'t approve $12,000 today.','Two reasons follow, each with her number next to what the bank looks for.','She opens "What this means" for card balances.'],o:'She understands why in under a minute, with no codes.'},
+ {t:'B · Rosa plans her path',m:'Rosa · phone · same day',s:['She opens "What would change the answer".','Lowering the loan to $9,000 helps one reason but not the other.','Paying cards down by $1,800 turns both checks green: "Likely approved".','She saves the plan and sets a reminder for 4 Jan 2027.'],o:'A concrete plan, a date, and no new hard inquiry.'},
+ {t:'C · Marcus checks his data',m:'Marcus · laptop, VoiceOver, 200% zoom',s:['He moves through "Your data" by headings.','He marks a $640 collection from Brightline Wireless as "not mine".','He reads his free-report and dispute rights in the same place.','He adds 24 months of bank deposits by securely linking his account.'],o:'The error is disputed and his real income is on file, without a phone call.'},
+ {t:'D · Marcus asks a person',m:'Marcus · laptop',s:['"Ask a person" is in the same place on every screen.','The request is pre-filled with his application and his dispute.','He picks a phone callback and notes he uses a screen reader.','He gets reference PTY-48213 and a decision date of 3 Dec.'],o:'Review requested in three steps, nothing typed twice.'},
+ {t:'E · Priya reviews Marcus\'s case',m:'Priya · desktop · Tidewell review desk',s:['The queue is sorted by notice deadline.','She sees the file and records her own call before the model\'s output appears.','The model declined; she sees steady deposits averaging $5,900 a month.','She approves $8,000 and picks the override reason "Income verified from bank data".'],o:'A defensible override, logged with her name and reason.'},
+ {t:'F · Grace checks notice quality',m:'Grace · desktop · month end',s:['The monitor shows 1,214 notices, all within 30 days.','Guardrails blocked 37 estimates, including 3 that pointed at "time at current address".','She retires that estimate template as a likely proxy.','She exports the evidence record for the coming exam.'],o:'Proof that every reason was true and every estimate was fair.'}
+];
+$('scenList').innerHTML=SC.map(s=>`<div class="card"><h3 class="c">${s.t}</h3><span class="meta">${s.m}</span><ol>${s.s.map(x=>`<li>${x}</li>`).join('')}</ol><div class="outcome">${s.o}</div></div>`).join('');
+
+/* ---------- use cases ---------- */
+const UC=[
+ ['UC-01','See the decision and reasons','Applicant','Open link → one-sentence decision → up to four reasons','Reasons must match the model\'s top drivers; max four','W1'],
+ ['UC-02','Understand a reason','Applicant','Open a reason → plain meaning, own number vs threshold, source and date','Plain language; numbers from the decision record only','W2'],
+ ['UC-03','Explore what would change the answer','Applicant','Adjust paydown, amount or term → live estimate','Actionable, feasible, same model version, labelled estimate','W3'],
+ ['UC-04','Save a plan and reminder','Applicant','Save → pick reapply date and channel','Reapply date set by code from the data refresh cycle','W6'],
+ ['UC-05','Review the data used','Applicant','"Your data" → sources, dates, score disclosure','FCRA score disclosure kept separate from reasons','W4'],
+ ['UC-06','Dispute incorrect data','Applicant','Mark a row → pre-filled dispute → reference','Disputed items flagged for re-decision','W4'],
+ ['UC-07','Add income evidence','Applicant','Upload documents or link a bank account with consent','Consent is explicit and revocable; read-only access','W4'],
+ ['UC-08','Request human review','Applicant','"Ask a person" → pre-filled request → contact choice → reference','Never needs re-entry; deadline tracked','W5'],
+ ['UC-09','Keep the formal notice','Applicant','Download tagged PDF or ask for mail','Required notice text always present','W1, W6'],
+ ['UC-10','Review a case','Underwriter','Open from queue → own call first → model output revealed','Blind first call to reduce anchoring','W7'],
+ ['UC-11','Override with a reason','Underwriter','Pick decision → reason code required → applicant notified','No override without a reason; new notice issued','W7'],
+ ['UC-12','Monitor notice quality','Compliance','Monitor → consistency, blocks, deadlines, outcomes','Templates versioned; blocked estimates logged','W8'],
+ ['UC-13','Export evidence','Compliance','Pick a notice or period → evidence record','Retained 25 months; replayable','W8']
+];
+$('ucList').innerHTML=UC.map(u=>`<tr><td class="uc">${u[0]}</td><td class="nm">${u[1]}</td><td>${u[2]}</td><td>${u[3]}</td><td>${u[4]}</td><td class="mono" style="white-space:nowrap">${u[5]}</td></tr>`).join('');
+
+/* ---------- storyboard drawing kit (from Keel) ---------- */
+const INK='var(--ink)',BG='var(--surface)',AC='var(--accent)',GOLD='var(--thread)',BAD='var(--bad)',OK='var(--ok)',WARN='var(--warn)',MUT='var(--muted)';
+const person=(x,y,ini,c=AC,pose='')=>`<g transform="translate(${x},${y})"><path d="M-20,60 Q-20,26 0,26 Q20,26 20,60 Z" fill="${c}" opacity=".9"/><circle cx="0" cy="10" r="13" fill="${BG}" stroke="${INK}" stroke-width="1.6"/><text x="0" y="14" text-anchor="middle" font-size="9" font-family="var(--f-mono)" fill="${INK}">${ini}</text>${pose==='think'?`<circle cx="18" cy="-6" r="2.5" fill="${MUT}"/><circle cx="24" cy="-14" r="3.5" fill="${MUT}"/>`:''}</g>`;
+const desk=(x,y,w=150)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="2" fill="${INK}"/>`;
+const screen=(x,y,content,w=110,h=70)=>`<g transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="5" fill="${BG}" stroke="${INK}" stroke-width="1.6"/><rect x="${w/2-10}" y="${h}" width="20" height="8" fill="${INK}"/>${content(w,h)}</g>`;
+const phone=(x,y,content,w=58,h=100)=>`<g transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="9" fill="${BG}" stroke="${INK}" stroke-width="1.6"/><rect x="${w/2-8}" y="5" width="16" height="3" rx="1.5" fill="${INK}"/>${content(w,h)}</g>`;
+const bubble=(x,y,t,w=120)=>{const lines=t.split('|');const h=12+lines.length*12;return `<g transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="8" fill="${BG}" stroke="${INK}" stroke-width="1.3"/>${lines.map((l,i)=>`<text x="8" y="${16+i*12}" font-size="9.5" fill="${INK}" font-family="var(--f-body)">${l}</text>`).join('')}</g>`};
+const clock=(x,y,t)=>`<g transform="translate(${x},${y})"><rect width="${Math.max(52,t.length*6.4+12)}" height="18" rx="9" fill="${INK}"/><text x="${Math.max(52,t.length*6.4+12)/2}" y="12.5" text-anchor="middle" font-size="9.5" fill="${BG}" font-family="var(--f-mono)">${t}</text></g>`;
+const label=(x,y,t)=>`<text x="${x}" y="${y}" font-size="10" text-anchor="middle" fill="${MUT}" font-family="var(--f-mono)">${t}</text>`;
+const C={
+ text:(w,h)=>`<rect x="6" y="18" width="${w-12}" height="22" rx="5" fill="var(--accent-soft)"/><rect x="10" y="23" width="${w-24}" height="4" fill="${AC}"/><rect x="10" y="31" width="${w-30}" height="4" fill="${MUT}"/>`,
+ decision:(w,h)=>`<rect x="7" y="16" width="${w-14}" height="7" rx="2" fill="${INK}"/><rect x="7" y="27" width="${w-24}" height="4" fill="${MUT}"/><rect x="7" y="40" width="${w-14}" height="20" rx="4" fill="var(--accent-soft)"/><rect x="11" y="46" width="${w-26}" height="4" fill="${AC}"/>${[0,1].map(i=>`<rect x="7" y="${66+i*12}" width="${w-14}" height="8" rx="2" fill="var(--sunk)"/>`).join('')}`,
+ reasons:(w,h)=>[0,1].map(i=>`<rect x="7" y="${16+i*34}" width="${w-14}" height="28" rx="4" fill="var(--sunk)"/><rect x="11" y="${21+i*34}" width="${w-30}" height="4" fill="${INK}"/><rect x="11" y="${30+i*34}" width="${w-22}" height="5" rx="2.5" fill="var(--line-strong)"/><rect x="11" y="${30+i*34}" width="${(w-22)*[.74,.6][i]}" height="5" rx="2.5" fill="${WARN}"/><line x1="${11+(w-22)*[.56,.55][i]}" x2="${11+(w-22)*[.56,.55][i]}" y1="${27+i*34}" y2="${38+i*34}" stroke="${INK}"/>`).join(''),
+ slider:(w,h)=>[0,1,2].map(i=>`<line x1="9" x2="${w-9}" y1="${22+i*16}" y2="${22+i*16}" stroke="${MUT}" stroke-width="2"/><circle cx="${[w*.55,w*.8,w*.5][i]}" cy="${22+i*16}" r="4.5" fill="${AC}"/>`).join('')+`<rect x="7" y="${h-30}" width="${w-14}" height="18" rx="4" fill="var(--ok-soft)"/><text x="${w/2}" y="${h-18}" text-anchor="middle" font-size="7.5" fill="${OK}" font-family="var(--f-mono)">LIKELY</text>`,
+ sliderBad:(w,h)=>[0,1,2].map(i=>`<line x1="9" x2="${w-9}" y1="${22+i*16}" y2="${22+i*16}" stroke="${MUT}" stroke-width="2"/><circle cx="${[w*.2,w*.45,w*.5][i]}" cy="${22+i*16}" r="4.5" fill="${AC}"/>`).join('')+`<rect x="7" y="${h-30}" width="${w-14}" height="18" rx="4" fill="var(--warn-soft)"/><text x="${w/2}" y="${h-18}" text-anchor="middle" font-size="7.5" fill="${WARN}" font-family="var(--f-mono)">CLOSE</text>`,
+ calendar:(w,h)=>`<rect x="9" y="18" width="${w-18}" height="${w-14}" rx="4" fill="${BG}" stroke="${INK}"/><rect x="9" y="18" width="${w-18}" height="10" rx="3" fill="${AC}"/><text x="${w/2}" y="${18+(w-14)/2+12}" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}" font-family="var(--f-display)">4</text><text x="${w/2}" y="${h-14}" text-anchor="middle" font-size="7.5" fill="${MUT}" font-family="var(--f-mono)">JAN 2027</text>`,
+ letter:(w,h)=>`<rect x="${w/2-26}" y="${h/2-18}" width="52" height="36" fill="${BG}" stroke="${INK}"/><path d="M${w/2-26},${h/2-18} L${w/2},${h/2+2} L${w/2+26},${h/2-18}" fill="none" stroke="${INK}"/><text x="${w/2}" y="${h/2+30}" text-anchor="middle" font-size="8" fill="${MUT}" font-family="var(--f-mono)">CODE 07 · 19</text>`,
+ table:(w,h)=>[0,1,2,3].map(i=>`<rect x="8" y="${12+i*13}" width="${w-16}" height="9" rx="2" fill="${i===2?'var(--bad-soft)':'var(--sunk)'}"/>${i===2?`<circle cx="${w-14}" cy="${16.5+i*13}" r="3" fill="${BAD}"/>`:''}`).join(''),
+ bank:(w,h)=>`<rect x="10" y="12" width="${w-20}" height="${h-24}" rx="4" fill="var(--sunk)"/><polyline points="16,${h-20} 30,${h-30} 44,${h-26} 58,${h-36} 72,${h-32} ${w-16},${h-40}" fill="none" stroke="${OK}" stroke-width="2"/><text x="16" y="24" font-size="7.5" fill="${MUT}" font-family="var(--f-mono)">24 MO DEPOSITS</text>`,
+ form:(w,h)=>`${[0,1,2].map(i=>`<rect x="9" y="${12+i*13}" width="${w-18}" height="9" rx="2" fill="var(--sunk)" stroke="var(--line-strong)"/><rect x="12" y="${15+i*13}" width="${[30,40,22][i]}" height="3" fill="${MUT}"/>`).join('')}<rect x="9" y="${h-18}" width="${w-18}" height="11" rx="3" fill="var(--action)"/>`,
+ ref:(w,h)=>`<circle cx="${w/2}" cy="${h/2-6}" r="16" fill="var(--ok-soft)"/><path d="M${w/2-8},${h/2-6} l6,6 l11,-12" fill="none" stroke="${OK}" stroke-width="3" stroke-linecap="round"/><text x="${w/2}" y="${h-8}" text-anchor="middle" font-size="8" fill="${INK}" font-family="var(--f-mono)">PTY-48213</text>`,
+ queue:(w,h)=>[0,1,2,3].map(i=>`<rect x="8" y="${10+i*13}" width="${w-16}" height="9" rx="2" fill="var(--sunk)"/><rect x="${w-36}" y="${12+i*13}" width="24" height="5" rx="2.5" fill="${[BAD,WARN,WARN,MUT][i]}"/>`).join(''),
+ blind:(w,h)=>`<rect x="8" y="10" width="${w/2-12}" height="${h-20}" rx="3" fill="var(--sunk)"/>${[0,1,2].map(i=>`<rect x="12" y="${16+i*10}" width="${w/2-22}" height="4" fill="${MUT}"/>`).join('')}<rect x="${w/2+4}" y="10" width="${w/2-12}" height="${h-20}" rx="3" fill="${INK}" opacity=".85"/><text x="${w*.75}" y="${h/2+3}" text-anchor="middle" font-size="7.5" fill="${BG}" font-family="var(--f-mono)">HIDDEN</text>`,
+ check:(w,h)=>`<circle cx="${w/2}" cy="${h/2}" r="18" fill="var(--ok-soft)"/><path d="M${w/2-8},${h/2} l6,6 l11,-12" fill="none" stroke="${OK}" stroke-width="3" stroke-linecap="round"/>`,
+ bars:(w,h)=>[0,1,2,3,4].map(i=>`<rect x="${12+i*((w-24)/5)}" y="${h-12-[30,38,34,42,40][i]}" width="${(w-24)/5-6}" height="${[30,38,34,42,40][i]}" fill="${i===3?WARN:AC}" opacity="${i===3?1:.75}"/>`).join(''),
+ block:(w,h)=>`<rect x="8" y="12" width="${w-16}" height="${h-24}" rx="4" fill="var(--bad-soft)" stroke="${BAD}" stroke-dasharray="3 2"/><line x1="16" x2="${w-16}" y1="${h/2}" y2="${h/2}" stroke="${BAD}" stroke-width="2"/><text x="${w/2}" y="${h/2-8}" text-anchor="middle" font-size="7.5" fill="${BAD}" font-family="var(--f-mono)">"TIME AT ADDRESS"</text><text x="${w/2}" y="${h/2+14}" text-anchor="middle" font-size="7.5" fill="${BAD}" font-family="var(--f-mono)">BLOCKED · PROXY</text>`,
+ doc:(w,h)=>`<rect x="${w/2-16}" y="8" width="32" height="${h-16}" rx="3" fill="${BG}" stroke="${INK}"/>${[0,1,2,3].map(i=>`<rect x="${w/2-10}" y="${16+i*9}" width="20" height="3" fill="${MUT}"/>`).join('')}`
+};
+const frame=(inner)=>`<svg viewBox="0 0 300 170" role="img">${inner}</svg>`;
+const BOARDS=[
+ {t:'A · Rosa reads her decision',who:'Rosa Delgado, applicant',p:[
+  {s:clock(10,10,'TODAY: A LETTER')+screen(150,40,C.letter)+desk(125,118)+person(70,92,'RD',AC,'think')+bubble(10,34,'"Excessive|obligations"?',100),k:'TRIGGER',c:'Today, a decline arrives as a letter of reason codes a week after applying.',e:'Feels: dismissed and confused'},
+  {s:clock(10,10,'TUE 12:40')+phone(150,36,C.text)+person(80,92,'RD'),k:'ARRIVAL',c:'With Path-to-Yes, a text the next day says her decision is ready. No personal details in the message.',e:'Feels: nervous, but informed fast'},
+  {s:phone(40,30,C.decision,64,112)+person(230,92,'RD',AC,'think')+bubble(150,22,'Can\'t approve today.|Here\'s what would|change it.',112),k:'DESIGN RESPONSE',c:'One sentence with the decision, then the single most useful action, then two reasons.',e:'Feels: oriented, not judged'},
+  {s:phone(40,30,C.reasons,64,112)+person(230,92,'RD')+bubble(150,22,'74% used vs about|56%. Got it.',100),k:'OUTCOME',c:'Each reason shows her number next to what the bank looks for, in plain words.',e:'Feels: understands why in a minute'}]},
+ {t:'B · Rosa plans her path',who:'Rosa Delgado',p:[
+  {s:phone(40,30,C.sliderBad,64,112)+person(230,92,'RD',AC,'think')+bubble(140,22,'Borrow $9,000|instead?',96),k:'EXPLORE',c:'She tries a smaller loan first. One check turns green; card balances still block it.',e:'Feels: curious'},
+  {s:phone(40,30,C.slider,64,112)+person(230,92,'RD')+bubble(140,22,'Pay cards down|about $1,800.',96),k:'INSIGHT',c:'Paying cards down by about $1,800 turns both checks green: "Likely approved".',e:'Feels: it is reachable'},
+  {s:phone(40,30,C.calendar,64,112)+label(200,60,'REAPPLY ON OR AFTER')+label(200,76,'4 JAN 2027')+person(200,96,'RD'),k:'PLAN',c:'She saves the plan. Code sets the reapply date after two statement cycles and offers a reminder.',e:'Feels: has a date, not a maybe'},
+  {s:clock(10,10,'4 JAN 2027')+phone(150,36,C.check)+person(80,92,'RD')+bubble(10,40,'Soft check:|likely. Apply.',92),k:'OUTCOME',c:'The reminder arrives; a soft pre-check that does not affect her score says likely. She applies.',e:'Feels: confident'}]},
+ {t:'C · Marcus checks his data',who:'Marcus Bell, applicant using VoiceOver',p:[
+  {s:screen(30,30,C.table,130,80)+desk(10,118,170)+person(240,92,'MB','var(--muted)','think')+bubble(180,18,'Heading 2:|Data we used',100),k:'NAVIGATE',c:'He moves through "Your data" by headings and table rows with his screen reader at 200% zoom.',e:'Feels: able to work at his own pace'},
+  {s:screen(30,30,C.table,130,80)+desk(10,118,170)+bubble(180,18,'$640 Brightline|Wireless? Not mine.',112),k:'DISCOVER',c:'A $640 collection account he has never had shows in the data the bank used.',e:'Risk: a wrong record drove the decline'},
+  {s:screen(95,30,C.form)+desk(70,108)+label(150,160,'DISPUTE PRE-FILLED · REF SENT'),k:'DESIGN RESPONSE',c:'"This isn\'t right" opens a pre-filled dispute. His rights to a free report sit in the same section.',e:'Feels: heard, without a phone call'},
+  {s:screen(95,30,C.bank)+desk(70,108)+person(40,92,'MB','var(--muted)')+bubble(190,22,'Read-only, I can|turn it off.',96),k:'OUTCOME',c:'He links his bank account read-only so 24 months of deposits count as income.',e:'Feels: his real history counts'}]},
+ {t:'D · Marcus asks a person',who:'Marcus Bell',p:[
+  {s:screen(95,30,C.decision)+desk(70,108)+bubble(10,14,'"Ask a person" is|always top right',112),k:'FIND',c:'The help link is in the same place on every screen, so he finds it by memory.',e:'Feels: never stuck'},
+  {s:screen(95,30,C.form)+desk(70,108)+label(150,160,'PRE-FILLED FROM APPLICATION'),k:'REQUEST',c:'The request already holds his application, reasons and dispute. He adds only what is new.',e:'Feels: respected'},
+  {s:screen(30,30,C.form,130,80)+desk(10,118,170)+person(240,92,'MB','var(--muted)')+bubble(180,18,'Phone callback.|I use VoiceOver.',104),k:'CHOICE',c:'He picks a phone callback and notes his screen reader as an accommodation.',e:'Feels: in control of how'},
+  {s:screen(95,30,C.ref)+desk(70,108)+bubble(190,22,'Decision by|Thu 3 Dec.',84),k:'OUTCOME',c:'He gets reference PTY-48213 and a date. The deadline is now tracked at the bank.',e:'Feels: a real process, not a void'}]},
+ {t:'E · Priya reviews the case',who:'Priya Raman, underwriter',p:[
+  {s:screen(95,30,C.queue)+desk(70,108)+person(40,92,'PR',GOLD),k:'QUEUE',c:'Marcus\'s request sits in a queue sorted by notice deadline, with his accommodation noted.',e:'Feels: knows what is urgent'},
+  {s:screen(95,30,C.blind)+desk(70,108)+person(40,92,'PR',GOLD,'think')+bubble(210,20,'My call first:|approve.',84),k:'BLIND FIRST CALL',c:'She reads the file and records her own call before the model\'s output is shown.',e:'Feels: thinking, not rubber-stamping'},
+  {s:screen(95,30,C.bank)+desk(70,108)+label(150,160,'MODEL: DECLINE · DATA: $5,900/MO'),k:'COMPARE',c:'The model declined on thin history. Verified deposits average $5,900 a month; the disputed item is excluded.',e:'Feels: has the evidence'},
+  {s:screen(95,30,C.check)+desk(70,108)+person(40,92,'PR',GOLD)+bubble(190,20,'Approve $8,000.|Reason logged.',90),k:'OUTCOME',c:'She approves $8,000 with the reason code "Income verified from bank data". A new notice goes out.',e:'Feels: a call she can defend'}]},
+ {t:'F · Grace checks notice quality',who:'Grace Liu, compliance',p:[
+  {s:screen(95,30,C.bars)+desk(70,108)+person(40,92,'GL','var(--muted)')+label(150,160,'1,214 NOTICES · 0 LATE'),k:'MONITOR',c:'At month end she opens the Notice Quality monitor: every notice went out within 30 days.',e:'Feels: on top of it'},
+  {s:screen(95,30,C.block)+desk(70,108),k:'SYSTEM',c:'Code blocked 37 estimates this month, including 3 that suggested changing "time at current address".',e:'Behind the line: no proxies reach customers'},
+  {s:screen(30,30,C.block,130,80)+desk(10,118,170)+person(240,92,'GL','var(--muted)','think')+bubble(180,18,'Likely a proxy.|Retire template.',100),k:'DECISION',c:'She retires that estimate template and records why. The change is versioned.',e:'Feels: fairness is enforced, not hoped for'},
+  {s:screen(95,30,C.doc)+desk(70,108)+person(40,92,'GL','var(--muted)')+bubble(185,20,'Evidence record,|25-month retention',106),k:'OUTCOME',c:'She exports the evidence record for the coming exam in minutes.',e:'Feels: ready to show proof'}]}
+];
+$('boards').innerHTML=BOARDS.map(b=>`<div class="story"><div class="story-head"><h3>${b.t}</h3><span class="who">${b.who}</span></div><div class="panels">${b.p.map((p,i)=>`<figure class="panel" style="margin:0">${frame(p.s).replace('role="img"',`role="img" aria-label="${b.t}, frame ${i+1}: ${p.c.replace(/"/g,'')}"`)}<figcaption class="cap"><b>${i+1} · ${p.k}</b><span>${p.c}</span><span class="emo">${p.e}</span></figcaption></figure>`).join('')}</div></div>`).join('');
+
+/* ---------- wireframes ---------- */
+const rail=(on)=>`<div class="wf-rail">${[0,1,'-',2,3].map(i=>i==='-'?'<span style="height:8px"></span>':`<i class="${i===on?'on':''}"></i>`).join('')}</div>`;
+const B=(t,cls='',n)=>`<div class="b ${cls}">${n?`<span class="n">${n}</span>`:''}<span>${t}</span></div>`;
+const topN=(n)=>`<div class="wf-sb"><span>9:41</span><span>●●● ▮</span></div><div class="g g21">${B('Tidewell logo','solid')}${B('Ask a person','',n)}</div>`;const top=topN();
+const WIRES=[
+ {t:'Your decision',who:'Applicant · mobile · entry point',m:1,body:`${topN(1)}
+   ${B('<b>We can\'t approve your $12,000 loan today.</b> Decided 17 Nov 2026','solid mid',2)}
+   ${B('What would change the answer: one action, e.g. "Pay card balances down by about $1,800" → See your options','fill mid',3)}
+   ${B('Reason 1 · title · your number vs what we look for','',4)}${B('Reason 2 · title · your number vs what we look for')}
+   <div class="g g2">${B('Check your data')}${B('Your plan')}</div>
+   ${B('Your rights · formal notice (PDF) · how we used automated scoring','',5)}`,
+  notes:['<b>Ask a person</b> sits top right on every screen (consistent help, WCAG 3.2.6).','<b>Answer first.</b> One sentence, the amount, the date, and the word "today" to signal it is not final.','<b>The way forward</b> comes before the reasons, so the first action is visible without scrolling.','<b>Reasons as cards</b>, ordered by weight, max four (Reg B). Each opens W2.','<b>Required notice content</b> is always on the page and in a tagged PDF: ECOA notice, regulator, bureau, AI role (EU Art. 86).']},
+ {t:'A reason, explained',who:'Applicant · mobile · layered explanation',m:1,body:`${top}
+   ${B('← Back · Reason 1 of 2','')}
+   ${B('<b>Your card balances are high compared with your limits</b>','solid',1)}
+   ${B('Bar: you 74% · we look for about 56% or less (text labels, not colour)','fill mid',2)}
+   ${B('What this means: plain sentence, grade 7','')}
+   ${B('What you can do: 2–3 options, link to the planner','mid',3)}
+   ${B('How we know: Crestline Credit Bureau, report of 16 Nov 2026','',4)}
+   ${B('This isn\'t right → dispute','',5)}`,
+  notes:['<b>Plain title</b> rewritten from the Reg B reason code, with the code shown in small text for reference.','<b>Own number vs threshold</b>, with text values, so it works without colour and with a screen reader.','<b>Actions first</b>, before any background; links straight to the planner preset for this reason.','<b>Source and date</b> make the data checkable and support FCRA disclosure.','<b>Disputes start here</b>, pre-filled, so an error is one step from being fixed.']},
+ {t:'What would change the answer',who:'Applicant · mobile · counterfactual planner',m:1,body:`${top}
+   ${B('<b>Try a change and see the estimate</b> · uses the same model as your decision','solid',1)}
+   ${B('Pay down cards: [ − ] $1,800 [ + ] · type a number','fill',2)}
+   ${B('Loan amount: [ − ] $12,000 [ + ]','fill')}
+   ${B('Term: 36 · 48 · 60 months','fill')}
+   ${B('Estimate: <b>Likely approved</b> · two checks with values','solid mid',3)}
+   ${B('Estimate, not a promise. Checking does not affect your score.','',4)}
+   <div class="g g2">${B('Reset')}${B('Save this plan','dark',5)}</div>`,
+  notes:['<b>Same model, same policy version</b> as the decision, so the estimate is consistent with the reasons.','<b>Buttons and typed input</b> instead of drag-only sliders (dragging movements, WCAG 2.5.7), 44px targets.','<b>Result updates live</b> and is announced politely (status messages, WCAG 4.1.3). States in words: likely, close, unlikely.','<b>Honest framing:</b> estimate wording and the no-impact note sit next to the result, not in a footnote.','<b>Guardrails:</b> controls only exist for actionable, feasible changes. No borrowing-to-fix suggestions.']},
+ {t:'Your data',who:'Applicant · mobile · FCRA and data correction',m:1,body:`${top}
+   ${B('<b>The information we used</b> · grouped by source','solid')}
+   ${B('Row: card balances $7,400 / $10,000 · bureau · date · [This isn\'t right]','',1)}
+   ${B('Row: monthly debt payments $1,520 · bureau')}${B('Row: income $4,200 · you told us')}
+   ${B('Your credit score: 641 (300–850) · key factors · Crestline, 16 Nov 2026','fill mid',2)}
+   ${B('Add income proof: upload · link bank (read-only, revocable)','mid',3)}
+   ${B('Your rights: free report within 60 days · dispute with the bureau','',4)}`,
+  notes:['<b>Every value has a source and date</b>, and its own correction link.','<b>Score disclosure</b> is separate from the reasons: the score is not the decision, and the page says so.','<b>Cash-flow data</b> is opt-in, with consent explained in one line and a way to withdraw it.','<b>FCRA rights</b> are written as actions with links, not legal paragraphs.']},
+ {t:'Ask a person',who:'Applicant · mobile · human review',m:1,body:`${top}
+   ${B('<b>Ask a person to review your application</b>','solid')}
+   ${B('Already included: application, reasons, your dispute (expand)','fill mid',1)}
+   ${B('What should we look at? checkboxes + optional note','',2)}
+   ${B('How should we reach you? phone · email · text · relay service','',3)}
+   ${B('Anything that would help? (e.g. screen reader, interpreter)','',4)}
+   ${B('Send request','dark')}
+   ${B('After sending: reference, decision date, what happens next','mid',5)}`,
+  notes:['<b>Pre-filled</b> from the application (redundant entry, WCAG 3.3.7).','<b>Optional detail</b> only; no account re-login or puzzle (accessible authentication, 3.3.8).','<b>Choice of channel</b>, including relay services for Deaf and hard-of-hearing people.','<b>Accommodations</b> asked openly, once, and passed to the reviewer.','<b>A reference and a date</b> make it a tracked review under GDPR Art. 22 and Colorado SB 26-189.']},
+ {t:'Your plan',who:'Applicant · mobile · reapply',m:1,body:`${top}
+   ${B('<b>Your path to yes</b> · saved 17 Nov 2026','solid')}
+   ${B('Step 1: pay cards down by about $1,800 · progress','fill',1)}
+   ${B('Step 2: wait for your next statement to report','fill')}
+   ${B('Reapply on or after <b>4 Jan 2027</b>','solid mid',2)}
+   ${B('Remind me: text · email · off','',3)}
+   ${B('Check before you apply (soft check, no score impact)','',4)}
+   ${B('Download formal notice (tagged PDF)')}`,
+  notes:['<b>Steps</b> come from the planner, in the order that matters.','<b>Reapply date</b> set by code from bureau reporting cycles, so people do not reapply too soon.','<b>Reminders</b> are opt-in and tied to real events.','<b>Soft pre-check</b> before a hard inquiry protects the score.']},
+ {t:'Review queue and case',who:'Underwriter · desktop · Keel rail',on:0,body:`
+   <div class="g g21">${B('<span class="x s"></span> Review queue','solid')}${B('Filter: deadline · type')}</div>
+   ${B('Queue rows: applicant · request type · notice deadline · accommodation','fill mid',1)}
+   <div class="g g2">${B('Case file: application, data, documents, disputes','tall',2)}${B('Model output: hidden until your call is recorded','dark tall',3)}</div>
+   ${B('Your call: approve · counteroffer · decline + reason code (required)','solid',4)}`,
+  notes:['<b>Sorted by legal deadline</b>, not arrival, with accommodations visible before opening.','<b>File first:</b> the human looks at evidence before any model output.','<b>Blind first call</b> counters automation bias, as in Keel\'s Decision Review.','<b>Override needs a reason code</b>; a changed decision issues a new notice automatically.']},
+ {t:'Notice Quality',who:'Compliance · desktop · Keel rail',on:2,body:`
+   <div class="g g21">${B('<span class="x s"></span> Notice Quality · Nov 2026','solid')}${B('Export evidence','',5)}</div>
+   <div class="g g4">${B('Notices sent')}${B('On time')}${B('Reason match','',1)}${B('Review SLA')}</div>
+   <div class="g g2">${B('Guardrail blocks by type: proxy, infeasible, unsafe','tall',2)}${B('Path outcomes: reapplied, approved on reapply','tall',3)}</div>
+   ${B('Templates: version, status, retire with reason','',4)}`,
+  notes:['<b>Reason match</b>: share of notices whose reasons equal the model\'s top drivers, checked by code.','<b>Blocked estimates</b> by type, with examples, so fairness problems surface as data.','<b>Outcomes</b> show whether the path actually leads to yes, the product\'s north-star measure.','<b>Templates are versioned</b>; retiring one needs a reason.','<b>Evidence export</b> for any notice or period, kept 25 months.']}
+];
+$('wires').innerHTML=WIRES.map((w,i)=>`<div class="wf-row ${w.m?'m':''}"><div><div class="wf-title"><span class="eyebrow">W${i+1}</span><h3>${w.t}</h3><span class="small muted">${w.who}</span></div><div class="wf ${w.m?'mob':''}" role="img" aria-label="Wireframe of ${w.t}">${w.m?'':rail(w.on)}<div class="wf-main">${w.body}</div></div></div><ol class="notes" aria-label="${w.t} annotations" style="padding-top:38px">${w.notes.map(n=>`<li><span>${n}</span></li>`).join('')}</ol></div>`).join('');
+
+/* ---------- accessibility ---------- */
+const A=[
+ ['Plain language for a hard moment','3.1.5 (AAA goal), 3.3.2','done',['Reading level around grade 7; every reason rewritten from its code.','Labels say what happens: "Save this plan", "Send request".','Numbers are written with units and context: "74% of your limits".']],
+ ['No drag-only controls','2.5.7, 2.5.8','done',['The planner uses minus and plus buttons and a typed field; no slider needs dragging.','Applicant targets are at least 44px, above the 24px minimum.']],
+ ['Help in the same place','3.2.6','done',['"Ask a person" is top right on every applicant screen, same wording, same order.']],
+ ['Never ask twice','3.3.7, 3.3.8','done',['Review and dispute requests are pre-filled from the application.','No puzzles or memory tests to open the decision.']],
+ ['Results are announced','4.1.3, 4.1.2','done',['Estimate changes are read out through a polite live region.','Toggles use aria-pressed; the current step uses aria-current.']],
+ ['Never colour alone','1.4.1, 1.4.11','done',['Each check says Met or Not yet, with an icon and text.','Comparison bars carry text values for you and the threshold.']],
+ ['Focus you can always see','2.4.7, 2.4.11, 2.4.13','done',['2px focus ring with offset; sticky headers never cover the focused item.','Logical tab order follows reading order.']],
+ ['Structure for screen readers','1.3.1, 2.4.6','done',['One h1 per screen, headings for each section, real tables for data.','Formal notice offered as a tagged, readable PDF and as HTML.']],
+ ['Reflow, zoom and spacing','1.4.10, 1.4.4, 1.4.12','done',['Works at 320px width and 400% zoom without sideways scrolling.','Text spacing can be increased without loss of content.']],
+ ['No time pressure','2.2.1','done',['No session timeout on the decision page; plans and requests save as drafts.']],
+ ['Language access','3.1.1, 3.1.2','todo',['Spanish version planned; lang attributes set per language so screen readers switch voice.']],
+ ['Gaps to close before a pilot','—','todo',['Usability sessions with screen reader, magnifier, voice control and cognitive-disability participants.','Test with VoiceOver, NVDA, JAWS and TalkBack.','Audit the generated PDF for tags and reading order.']]
+];
+$('a11yList').innerHTML=A.map(a=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 class="c">${a[0]}</h3><span class="status ${a[2]}">${a[2]==='done'?'Applied in prototype':'To do'}</span></div><span class="crit">WCAG 2.2 · ${a[1]}</span><ul>${a[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const L=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const CR=(a,b)=>{const x=L(a),y=L(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};
+const S=[['Ink on canvas','#0F1B2D','#F4F7FB'],['Muted on white','#4A5A70','#FFFFFF'],['Trust blue on white','#1D4ED8','#FFFFFF'],['Blue on blue tint','#1D4ED8','#E7EEFD'],['White on navy','#FFFFFF','#0A2540'],['Gold on navy','#E3B341','#0A2540'],['Ok on ok tint','#1F7A4D','#E3F2EA'],['Warn on warn tint','#934A0C','#FBEFE1'],['Bad on bad tint','#B0302D','#FBE7E5']];
+$('swatches').innerHTML=S.map(s=>{const r=CR(s[1],s[2]);return `<div class="sw"><div style="background:${s[2]};color:${s[1]}">Aa 1,234.56</div><div><b>${s[0]}</b><br><span class="mono">${s[1]} / ${s[2]}</span><br>${r}:1 · ${r>=7?'AAA':r>=4.5?'AA':'AA large only'}</div></div>`}).join('');
+})();
+</script>
